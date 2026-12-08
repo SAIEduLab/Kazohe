@@ -52,6 +52,7 @@ export function allowedPublicFiles(productHtml = htmlName) {
       "10-view",
       "11-app-helpers",
       "12-app-menu",
+      "12-scratchpad",
       "13-app-main",
     ].map((name) => `src/ts/${name}.ts`),
     ...["contracts", "lib", "page"].map((name) => `src/types/${name}.d.ts`),
@@ -95,6 +96,7 @@ export function allowedPublicFiles(productHtml = htmlName) {
     ].map((name) => `scripts/${name}.mjs`),
     ...[
       "e2e/app.spec.mjs",
+      "e2e/scratchpad.spec.mjs",
       "e2e/site.spec.mjs",
       "e2e/usability.spec.mjs",
       "e2e/teaching.spec.mjs",

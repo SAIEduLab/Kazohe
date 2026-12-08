@@ -154,6 +154,30 @@ test("TC-U01 simple menu selection and visible start at four widths", async ({
     await page.keyboard.press("Escape");
     await expect(page.getByTestId("start")).toBeInViewport({ ratio: 1 });
     await expect(page.locator('[data-testid="mode"]')).toBeHidden();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await expect(page.locator('[data-menu-details="selection"]')).toHaveCount(
+      0,
+    );
+    await expect(page.getByTestId("selection-controls")).toBeVisible();
+    await expect(page.getByTestId("multiple-select")).toBeVisible();
+    await expect(page.getByTestId("multiple-select")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(page.getByTestId("multiple-select")).toHaveText(
+      "1つずつ えらぶ",
+    );
+    await expect(page.getByTestId("multiple-grades")).toBeVisible();
+    await expect(page.getByTestId("multiple-grades")).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    await expect(page.getByTestId("all-grades")).toBeVisible();
+    await expect(page.getByTestId("clear-selection")).toBeVisible();
     const grade1Ids = await page
       .locator('[data-testid="challenge-select"] [data-challenge]')
       .evaluateAll((ns) => ns.map((n) => n.getAttribute("data-challenge")));
@@ -163,6 +187,20 @@ test("TC-U01 simple menu selection and visible start at four widths", async ({
     await expect(
       page.locator('[data-testid="challenge-select"] .challenge').first(),
     ).toContainText("いくつと いくつ（9までの いくつといくつ）");
+    await page.locator('[data-challenge="G1-C03"]').check();
+    expect((await snap(page)).config.selectedIds).toEqual(["G1-C01", "G1-C03"]);
+    await expect(page.getByTestId("selection-summary")).toContainText(
+      "2この れんしゅう",
+    );
+    await page.getByTestId("multiple-select").click();
+    await expect(page.getByTestId("multiple-select")).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    await expect(page.getByTestId("multiple-select")).toHaveText(
+      "いくつか えらぶ",
+    );
+    expect((await snap(page)).config.selectedIds).toEqual(["G1-C01"]);
     await page.locator('[data-challenge="G1-C03"]').check();
     expect((await snap(page)).config.selectedIds).toEqual(["G1-C03"]);
     await expect(page.getByTestId("selection-summary")).toContainText(
@@ -179,8 +217,17 @@ test("TC-U02 multiple grades, explicit selected contents, scroll and keyboard fo
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page);
   await page.locator('[data-grade="3"]').click();
-  await page.locator('[data-menu-details="selection"]>summary').click();
-  await page.getByTestId("multiple-select").click();
+  await expect(page.locator('[data-menu-details="selection"]')).toHaveCount(0);
+  await expect(page.getByTestId("selection-controls")).toBeVisible();
+  const multiToggle = page.getByTestId("multiple-select");
+  await expect(multiToggle).toHaveAttribute("aria-pressed", "true");
+  await multiToggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(multiToggle).toBeFocused();
+  await expect(multiToggle).toHaveAttribute("aria-pressed", "false");
+  await page.keyboard.press("Enter");
+  await expect(multiToggle).toBeFocused();
+  await expect(multiToggle).toHaveAttribute("aria-pressed", "true");
   const item = page.locator('[data-challenge="G3-C08"]');
   await item.scrollIntoViewIfNeeded();
   await item.focus();

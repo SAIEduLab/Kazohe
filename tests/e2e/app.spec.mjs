@@ -83,7 +83,7 @@ async function expectGradeOneLanguage(page) {
     ).toEqual([]);
   }
 }
-async function expectSelection(page, expected) {
+async function expectSelection(page, expected, multiSelect = true) {
   const grades = [
     ...new Set(expected.selectedIds.map((id) => K.BY_ID[id].grade)),
   ];
@@ -96,13 +96,16 @@ async function expectSelection(page, expected) {
       "aria-pressed",
       "true",
     );
+  await expect(page.getByTestId("selection-controls")).toBeVisible();
+  await expect(page.locator('[data-menu-details="selection"]')).toHaveCount(0);
   await expect(page.getByTestId("multiple-grades")).toHaveAttribute(
     "aria-pressed",
     String(grades.length > 1),
   );
+  await expect(page.getByTestId("multiple-select")).toBeVisible();
   await expect(page.getByTestId("multiple-select")).toHaveAttribute(
     "aria-pressed",
-    String(expected.selectedIds.length > 1),
+    String(multiSelect),
   );
   await expect(page.locator("[data-category]")).toHaveCount(0);
   for (const id of expected.selectedIds)
@@ -738,7 +741,9 @@ test("TC-B03 TC-F17 recommendation and return restore all selection controls", a
     reason: "ひとつずつ れんしゅうしよう。",
   };
   await importBackup(page, data);
-  await page.locator('[data-menu-details="selection"] summary').click();
+  await expect(page.getByTestId("selection-controls")).toBeVisible();
+  await expect(page.locator('[data-menu-details="selection"]')).toHaveCount(0);
+  await expect(page.getByTestId("all-grades")).toBeVisible();
   await page.getByTestId("all-grades").click();
   const original = (await snapshot(page)).config;
   await page.getByTestId("recommendation").click();
@@ -751,13 +756,21 @@ test("TC-B03 TC-F17 recommendation and return restore all selection controls", a
   await page.getByTestId("return").click();
   await expectSelection(page, original);
   await page.getByTestId("multiple-select").click();
-  await expectSelection(
-    page,
-    K.normalizeConfig({
-      ...original,
-      selectedIds: original.selectedIds.slice(0, 1),
-    }),
+  const narrowed = K.normalizeConfig({
+    ...original,
+    selectedIds: original.selectedIds.slice(0, 1),
+  });
+  await expectSelection(page, narrowed, false);
+  await expect(page.getByTestId("multiple-select")).toHaveText(
+    "いくつか えらぶ",
   );
+  await page.getByTestId("multiple-select").click();
+  await expectSelection(page, narrowed, true);
+  await expect(page.getByTestId("multiple-select")).toHaveText(
+    "1つずつ えらぶ",
+  );
+  await page.getByTestId("multiple-select").click();
+  await expectSelection(page, narrowed, false);
   // An empty selection is a valid menu draft, but cannot be a saved return target.
   await page.getByRole("button", { name: "えらびなおす", exact: true }).click();
   await expect(page.getByTestId("start")).toBeDisabled();
@@ -976,7 +989,8 @@ test("TC-U17 mixed-grade menu language remains at the lowest selected grade when
       quantity: 10,
     },
   });
-  await page.locator('[data-menu-details="selection"] summary').click();
+  await expect(page.locator('[data-menu-details="selection"]')).toHaveCount(0);
+  await expect(page.getByTestId("multiple-grades")).toBeVisible();
   await page.getByTestId("multiple-grades").click();
   await page.locator('[data-grade="1"]').click();
   expect((await snapshot(page)).config.selectedIds).toEqual([
@@ -1052,19 +1066,27 @@ test("TC-T08 TC-T13 TC-T15 exact timer boundary and time run discard", async ({
   await page.reload();
   await expect(page.getByTestId("continue-practice")).toHaveCount(0);
 });
-test("TC-B11 accessible labels and automated accessibility", async ({
-  page,
-}) => {
-  await start(page, "G5-N08", { fixedQuestion: fixtures["G5-N08"].question });
-  await page.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
-  const results = await page.evaluate(async () => {
-    const r = await window.axe.run(document, {
+async function runAxe(page, selector = null) {
+  return page.evaluate(async (sel) => {
+    const target = sel ? document.querySelector(sel) : document;
+    const r = await window.axe.run(target, {
       rules: { "color-contrast": { enabled: true } },
     });
     return r.violations.map((v) => ({
       id: v.id,
       targets: v.nodes.map((n) => n.target),
     }));
+  }, selector);
+}
+test("TC-B11 accessible labels and automated accessibility", async ({
+  page,
+}) => {
+  await open(page, {
+    initialConfig: config("G5-N08"),
+    fixedQuestion: fixtures["G5-N08"].question,
   });
-  expect(results).toEqual([]);
+  await page.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
+  expect(await runAxe(page, "#app")).toEqual([]);
+  await page.getByTestId("start").click();
+  expect(await runAxe(page)).toEqual([]);
 });

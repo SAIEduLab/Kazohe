@@ -38,6 +38,7 @@ import {
 } from "./11-app-helpers.ts";
 import type { ElChild } from "./11-app-helpers.ts";
 import { menu, recommendation, returnButton } from "./12-app-menu.ts";
+import { scratchpad } from "./12-scratchpad.ts";
 import type {
   ChallengeId,
   KazoheTestHooks,
@@ -288,6 +289,12 @@ function play(): ElChild[] {
         ),
       ]),
       el("div", { class: "actions" }, [
+        button("計算ゾーン", () => scratchpad.toggle(), {
+          disabled: run.phase !== "QUESTION" || paused,
+          "aria-pressed": scratchpad.isOpen(),
+          "data-testid": "scratchpad-toggle",
+          class: "scratchpad-toggle",
+        }),
         button("ひとやすみ", () => dispatch({ type: "PAUSE" }), {
           disabled: run.phase !== "QUESTION" || paused,
           "data-testid": "pause",
@@ -1046,6 +1053,7 @@ function render(): void {
   app.setAttribute("data-screen", appState.activeScreen);
   document.body.dataset.screen = appState.activeScreen;
   document.body.dataset.effects = String(appState.saved.settings.effects);
+  scratchpad.sync({ screen: appState.activeScreen, run: appState.run });
   if (appState.activeScreen === "result") {
     app.setAttribute("data-testid", "result");
   } else {
@@ -1103,8 +1111,12 @@ function render(): void {
   }
 }
 
-window.addEventListener("resize", positionStartDock);
-window.visualViewport?.addEventListener("resize", positionStartDock);
+const handleViewportResize = (): void => {
+  positionStartDock();
+  scratchpad.reposition();
+};
+window.addEventListener("resize", handleViewportResize);
+window.visualViewport?.addEventListener("resize", handleViewportResize);
 window.visualViewport?.addEventListener("scroll", positionStartDock);
 document.addEventListener("visibilitychange", () => {
   if (appState.run && !appState.run.finishedOnce) {

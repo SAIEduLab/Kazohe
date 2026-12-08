@@ -376,6 +376,24 @@ footer {
   color: white;
   background: var(--teal);
 }
+.selection-controls {
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.selection-controls-title {
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.selection-controls .actions {
+  gap: 8px;
+}
+.selection-controls button {
+  font-size: 0.88rem;
+  padding: 9px 14px;
+  max-width: 100%;
+}
 .menu-details {
   margin-top: 18px;
   border-top: 1px solid var(--line);
@@ -1320,6 +1338,18 @@ dialog .actions {
   .selection-mode {
     display: none;
   }
+  .selection-controls {
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+  .selection-controls-title {
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .selection-controls button {
+    font-size: 0.82rem;
+    padding: 8px 12px;
+  }
   .start-dock {
     bottom: 8px;
     width: calc(100% - 16px);
@@ -1561,6 +1591,10 @@ dialog .actions {
   }
   .grade-grid button {
     font-size: 0.77rem;
+  }
+  .selection-controls button {
+    font-size: 0.78rem;
+    padding: 8px 10px;
   }
   .topline h2 {
     font-size: 0.92rem;
@@ -1818,3 +1852,301 @@ body[data-screen="menu"] {
     padding: 10px;
   }
 }
+
+/* ===== 計算ゾーン（フローティングホワイトボード＆筆算フリーボード） ===== */
+.scratchpad-toggle {
+  background: #f0f8f5;
+  border-color: #7eb6ad;
+  color: #0e5953;
+}
+.scratchpad-toggle[aria-pressed="true"] {
+  background: var(--teal);
+  color: #fff;
+  border-color: var(--teal);
+}
+.scratchpad-toggle[aria-pressed="true"]:hover:not(:disabled),
+.scratchpad-tool[aria-pressed="true"]:hover:not(:disabled),
+.scratchpad-expand[aria-pressed="true"]:hover:not(:disabled) {
+  background: #00675f;
+  color: #fff;
+  border-color: #00675f;
+}
+.scratchpad {
+  position: fixed;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  background: #fffef9;
+  border: 2px solid #8eb1a9;
+  border-radius: 18px;
+  box-shadow:
+    0 14px 34px #172a3b30,
+    0 3px 0 #172a3b18;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+}
+.scratchpad.is-dragging,
+.scratchpad.is-resizing {
+  box-shadow:
+    0 18px 42px #172a3b42,
+    0 0 0 3px #007c7540;
+}
+.scratchpad-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #e4f1ec;
+  border-bottom: 1px solid #c5dbd4;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  flex-shrink: 0;
+}
+.scratchpad.is-dragging .scratchpad-header {
+  cursor: grabbing;
+}
+.scratchpad-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.scratchpad-grip {
+  color: #5b7b74;
+  font-size: 0.95rem;
+  line-height: 1;
+  letter-spacing: -0.1em;
+}
+.scratchpad-title {
+  font-size: 0.88rem;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.scratchpad-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.scratchpad-header-btn {
+  min-height: 34px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  font-size: 0.76rem;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.scratchpad-close {
+  background: #fff;
+  border-color: #b7c8c3;
+}
+.scratchpad-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 8px;
+  background: #f5f9f6;
+  border-bottom: 1px solid #d5e2dc;
+  flex-shrink: 0;
+}
+.scratchpad-tool,
+.scratchpad-color,
+.scratchpad-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 36px;
+  padding: 4px 7px;
+  border-radius: 10px;
+  font-size: 0.73rem;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.scratchpad-icon {
+  flex-shrink: 0;
+}
+.scratchpad-colors {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.scratchpad-color {
+  padding: 4px 6px;
+  background: #fff;
+  border-color: #c2d1cb;
+}
+.scratchpad-color[aria-pressed="true"] {
+  background: #eaf5f2;
+  color: var(--ink);
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.scratchpad-color[aria-pressed="true"]:hover:not(:disabled) {
+  background: #dceee8;
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.scratchpad-swatch {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--swatch, #1e293b);
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 0 0 1px #1e293b55;
+  flex-shrink: 0;
+}
+.scratchpad-clear {
+  color: #8f2d27;
+  border-color: #dfc2be;
+  background: #fff8f7;
+}
+.scratchpad-clear:hover:not(:disabled) {
+  background: #fdeceb;
+  border-color: #c77670;
+}
+.scratchpad-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 110px;
+  overflow: hidden;
+  background-color: #fffef9;
+  background-image: radial-gradient(circle, #c6d5ce 1.15px, transparent 1.15px);
+  background-size: 17px 17px;
+  background-position: 0 0;
+}
+.scratchpad-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+}
+.scratchpad-written-anchor {
+  position: absolute;
+  top: 44px;
+  left: 44px;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.scratchpad-written-anchor.is-division {
+  top: 22px;
+}
+.scratchpad-written-anchor .written-wrap {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+  width: max-content;
+  max-width: none;
+}
+.scratchpad-written-anchor .written-figure {
+  overflow: visible;
+}
+.scratchpad-written-anchor .written-board {
+  --cell: 34px;
+  --row: 42px;
+  margin: 0;
+  color: #243857;
+}
+.scratchpad-written-anchor .written-equation {
+  font-size: 24px;
+  height: var(--row);
+  grid-template-columns: var(--prefix) calc(var(--cols) * var(--cell));
+}
+.scratchpad-written-anchor .written-cell {
+  border-right-color: #93aba888;
+}
+.scratchpad-written-anchor .written-cell:first-child {
+  border-left-color: #93aba888;
+}
+.scratchpad-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: crosshair;
+}
+.scratchpad-canvas.is-eraser {
+  cursor: cell;
+}
+.scratchpad-resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0;
+  border: 0;
+  border-top: 1.5px solid #c5d6d0;
+  border-left: 1.5px solid #c5d6d0;
+  border-radius: 12px 0 0 0;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      transparent 0 4px,
+      #789890 4px 6px
+    ),
+    #eef6f3ee;
+  background-size:
+    16px 16px,
+    100% 100%;
+  background-position:
+    right 6px bottom 6px,
+    0 0;
+  background-repeat: no-repeat;
+  cursor: nwse-resize;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.scratchpad-resize:hover:not(:disabled) {
+  background-color: #dceee8;
+  border-color: var(--teal);
+}
+.scratchpad-resize:active:not(:disabled) {
+  transform: none;
+}
+@media (max-width: 760px) {
+  .topline {
+    flex-wrap: wrap;
+  }
+  .topline .actions {
+    flex-shrink: 1;
+    justify-content: flex-end;
+  }
+  .scratchpad-header {
+    padding: 5px 8px;
+  }
+  .scratchpad-toolbar {
+    padding: 5px 6px;
+    gap: 4px;
+  }
+  .scratchpad-tool,
+  .scratchpad-color,
+  .scratchpad-action {
+    min-height: 34px;
+    padding: 4px 7px;
+    font-size: 0.72rem;
+  }
+}
+/* ===== /計算ゾーン ===== */
