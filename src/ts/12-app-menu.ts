@@ -540,10 +540,17 @@ export function menu(callbacks: MenuCallbacks): ElChild[] {
         ]),
         list,
         el(
-          "details",
-          { "data-menu-details": "selection", class: "menu-details" },
+          "div",
+          {
+            class: "selection-controls",
+            role: "group",
+            "aria-label": "いくつか・ほかのがくねんも えらぶ",
+            "data-testid": "selection-controls",
+          },
           [
-            text("summary", "いくつか・ほかのがくねんも えらぶ"),
+            text("p", "いくつか・ほかのがくねんも えらぶ", {
+              class: "selection-controls-title",
+            }),
             el("div", { class: "actions" }, [
               button(
                 appState.multiSelect ? "1つずつ えらぶ" : "いくつか えらぶ",
@@ -604,8 +611,10 @@ export function menu(callbacks: MenuCallbacks): ElChild[] {
                 },
                 { "data-testid": "all-grades" },
               ),
-              button("えらびなおす", () =>
-                updateConfig({ ...appState.config, selectedIds: [] }),
+              button(
+                "えらびなおす",
+                () => updateConfig({ ...appState.config, selectedIds: [] }),
+                { "data-testid": "clear-selection" },
               ),
             ]),
           ],

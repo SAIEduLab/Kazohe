@@ -376,6 +376,24 @@ footer {
   color: white;
   background: var(--teal);
 }
+.selection-controls {
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.selection-controls-title {
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.selection-controls .actions {
+  gap: 8px;
+}
+.selection-controls button {
+  font-size: 0.88rem;
+  padding: 9px 14px;
+  max-width: 100%;
+}
 .menu-details {
   margin-top: 18px;
   border-top: 1px solid var(--line);
@@ -1320,6 +1338,18 @@ dialog .actions {
   .selection-mode {
     display: none;
   }
+  .selection-controls {
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+  .selection-controls-title {
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .selection-controls button {
+    font-size: 0.82rem;
+    padding: 8px 12px;
+  }
   .start-dock {
     bottom: 8px;
     width: calc(100% - 16px);
@@ -1561,6 +1591,10 @@ dialog .actions {
   }
   .grade-grid button {
     font-size: 0.77rem;
+  }
+  .selection-controls button {
+    font-size: 0.78rem;
+    padding: 8px 10px;
   }
   .topline h2 {
     font-size: 0.92rem;

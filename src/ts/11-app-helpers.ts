@@ -135,7 +135,7 @@ export const appState: AppState = {
   activeScreen: initialSaved.settings.onboarded ? "menu" : "welcome",
   grade: initialFirst.grade,
   multiGrade: false,
-  multiSelect: initialConfig.selectedIds.length > 1,
+  multiSelect: true,
   selectedGrades: new Set<Grade>(
     initialConfig.selectedIds.map((id) => challengeOf(id).grade),
   ),
@@ -162,7 +162,7 @@ export function syncSelection(): void {
   appState.selectedGrades = new Set<Grade>(
     appState.config.selectedIds.map((id) => challengeOf(id).grade),
   );
-  appState.multiSelect = appState.config.selectedIds.length > 1;
+  appState.multiSelect = true;
   appState.multiGrade = appState.selectedGrades.size > 1;
 }
 

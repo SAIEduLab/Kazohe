@@ -481,6 +481,7 @@ test("TC-U15 start remains actionable in short viewports, zoom and transformed c
       document.documentElement.style.fontSize = "24px";
     });
     await page.locator('[data-challenge="G1-C03"]').check();
+    await page.locator('[data-challenge="G1-C01"]').uncheck();
     await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
     await expect(page.getByTestId("start")).toBeInViewport({ ratio: 1 });
     await page.getByTestId("start").click();
