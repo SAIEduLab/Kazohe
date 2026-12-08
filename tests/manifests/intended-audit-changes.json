@@ -1,20 +1,20 @@
 {
   "changes": [
     {
-      "change": "rewritten-test:tests/unit/change-guard.mjs",
-      "reason": "Replace three remaining hardcoded 0.2.7 / Kazohe_0_2_7.html expectations in change-guard unit tests with dynamic next / filename(next) so version-bump tests remain valid after bumping to 0.2.7."
+      "change": "version:0.3.0",
+      "reason": "Explicit owner decision to raise the minor version from 0.2.9 to 0.3.0 for default-on multi-select with always-visible menu controls and the floating scratchpad whiteboard / written arithmetic freeboard."
     },
     {
       "change": "rewritten-test:tests/e2e/app.spec.mjs",
-      "reason": "Update selection assertions for removal of category tabs and extend grade-1 mixed-grade language check to verify unit titles against data-unit-grade while keeping all other text kanji-free."
-    },
-    {
-      "change": "rewritten-test:tests/e2e/teaching.spec.mjs",
-      "reason": "Update menu navigation for removal of category tabs and extend TC-U17 mixed-grade menu and help checks to verify unit titles against data-unit-grade."
+      "reason": "Update expectSelection and selection-control E2E tests for default-on multi-select and always-visible selection controls (removal of <details data-menu-details=\"selection\">), verify single-select/multi-select toggling, and extend TC-B11 axe-core audit to cover the menu screen (#app)."
     },
     {
       "change": "rewritten-test:tests/e2e/usability.spec.mjs",
-      "reason": "Update menu navigation for removal of category tabs and verify grade-1 learning order and unit-first display format."
+      "reason": "Update TC-U01 and TC-U02 for default-on multi-select and always-visible selection controls, adding four-width menu overflow assertions, default multi-select accumulation checks, and single-select toggle/focus checks."
+    },
+    {
+      "change": "rewritten-test:tests/unit/change-guard.mjs",
+      "reason": "Replace hardcoded /version:0.3.0 is not recorded/ regex with dynamic minorVer and compute a true lower version when patch is 0 so version-bump tests remain valid after raising the minor version to 0.3.0."
     }
   ],
   "allowances": [

@@ -408,7 +408,9 @@ export async function runChangeGuardTests() {
           ),
         ),
         "auditChangeIssues",
-        /version:0\.3\.0 is not recorded/,
+        new RegExp(
+          "version:" + minorVer.replaceAll(".", "\\.") + " is not recorded",
+        ),
       );
       assertPass(
         "minor-bump-recorded",
@@ -436,7 +438,12 @@ export async function runChangeGuardTests() {
         ),
       );
 
-      const lowerVer = `${major}.${minor}.${Math.max(0, patch - 1)}`;
+      const lowerVer =
+        patch > 0
+          ? `${major}.${minor}.${patch - 1}`
+          : minor > 0
+            ? `${major}.${minor - 1}.9`
+            : `${Math.max(0, major - 1)}.0.0`;
       assertFail(
         "downgrade-always-fails",
         await guard(
