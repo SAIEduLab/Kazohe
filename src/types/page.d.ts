@@ -11,6 +11,7 @@ export interface PageElements {
   "#dialog-title": HTMLHeadingElement;
   "#kazohe-app": HTMLScriptElement;
   "#kazohe-core": HTMLScriptElement;
+  "#scratchpad-root": HTMLDivElement;
   "#start-dock-root": HTMLDivElement;
   "#storage-warning": HTMLParagraphElement;
 }
