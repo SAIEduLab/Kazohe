@@ -53,6 +53,7 @@ export function allowedPublicFiles(productHtml = htmlName) {
       "11-app-helpers",
       "12-app-menu",
       "12-scratchpad",
+      "12-scratchpad-layout",
       "13-app-main",
     ].map((name) => `src/ts/${name}.ts`),
     ...["contracts", "lib", "page"].map((name) => `src/types/${name}.d.ts`),

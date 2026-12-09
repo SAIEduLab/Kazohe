@@ -1,6 +1,6 @@
-# v<!-- APP_VERSION -->0.3.0<!-- /APP_VERSION --> 検証ガイド
+# v<!-- APP_VERSION -->0.3.1<!-- /APP_VERSION --> 検証ガイド
 
-配布候補は `Kazohe_0_3_0.html` の1ファイルです。生成元の `src/catalog.json` と独立検証用の `tests/fixtures/catalog.json` は別の役割を持ち、両者と配布HTMLの整合を確認します。目視・実機・児童の利用観察は所有者が担当し、自動検証はその代わりにしません（[所有者の確認](#所有者の確認)）。
+配布候補は `Kazohe_0_3_1.html` の1ファイルです。生成元の `src/catalog.json` と独立検証用の `tests/fixtures/catalog.json` は別の役割を持ち、両者と配布HTMLの整合を確認します。目視・実機・児童の利用観察は所有者が担当し、自動検証はその代わりにしません（[所有者の確認](#所有者の確認)）。
 
 ## 自動検証
 

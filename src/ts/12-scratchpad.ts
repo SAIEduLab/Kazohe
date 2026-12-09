@@ -10,6 +10,20 @@ import {
   text,
   uiGrade,
 } from "./11-app-helpers.ts";
+import {
+  clampScratchpadBox,
+  computeExpandedRect,
+  computeScratchpadLayout,
+  normalizeSizeStep,
+} from "./12-scratchpad-layout.ts";
+import type {
+  DisplayProfileInput,
+  LayoutObstacles,
+  ScratchpadBoxRect,
+  ScratchpadLayoutPlan,
+  ScratchpadSizeStep,
+  ScreenRect,
+} from "./12-scratchpad-layout.ts";
 import type { Question, RunState, ScreenName } from "../types/contracts.d.ts";
 
 export interface ScratchpadContext {
@@ -54,10 +68,12 @@ interface ColorSpec {
   readonly hex: string;
 }
 
-const PEN_WIDTH = 3;
-const ERASER_WIDTH = 20;
+const DEFAULT_PEN_WIDTH = 3;
+const DEFAULT_ERASER_WIDTH = 20;
 const MAX_UNDO = 60;
 const RESIZE_STEP = 24;
+const MIN_SIZE_STEP: ScratchpadSizeStep = -2;
+const MAX_SIZE_STEP: ScratchpadSizeStep = 2;
 
 const COLOR_SPECS: readonly ColorSpec[] = [
   { id: "black", label: "黒", ariaLabel: "ペンの色：黒", hex: "#1e293b" },
@@ -69,6 +85,10 @@ const PEN_ICON_PATH =
   "M3 17l3.2-.8L15.6 6.8a1.6 1.6 0 0 0 0-2.3l-.1-.1a1.6 1.6 0 0 0-2.3 0L3.8 13.8 3 17z M11.5 6l2.5 2.5";
 const ERASER_ICON_PATH =
   "M3 16h14 M6 14l7.5-7.5a1.8 1.8 0 0 1 2.5 0l1.5 1.5a1.8 1.8 0 0 1 0 2.5L11.5 16H7.5L5.5 14z M10 10l3.5 3.5";
+const ZOOM_OUT_ICON_PATH =
+  "M8 2.5a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11z M12 12L17.5 17.5 M5.2 8H10.8";
+const ZOOM_IN_ICON_PATH =
+  "M8 2.5a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11z M12 12L17.5 17.5 M5.2 8H10.8 M8 5.2V10.8";
 
 function makeSvgIcon(pathD: string): SVGSVGElement {
   const svgNs = "http://www.w3.org/2000/svg";
@@ -93,22 +113,6 @@ function clampValue(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(value, max));
 }
 
-function overlapArea(
-  a: { left: number; top: number; right: number; bottom: number },
-  b: { left: number; top: number; right: number; bottom: number } | null,
-): number {
-  if (!b) return 0;
-  const xOverlap = Math.max(
-    0,
-    Math.min(a.right, b.right) - Math.max(a.left, b.left),
-  );
-  const yOverlap = Math.max(
-    0,
-    Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top),
-  );
-  return xOverlap * yOverlap;
-}
-
 function viewportBounds(): { vw: number; vh: number; margin: number } {
   const vp = window.visualViewport;
   const vw = Math.max(240, Math.round(vp?.width || window.innerWidth));
@@ -117,25 +121,69 @@ function viewportBounds(): { vw: number; vh: number; margin: number } {
   return { vw, vh, margin };
 }
 
-function clampBox(box: BoxRect): BoxRect {
-  const { vw, vh, margin } = viewportBounds();
-  const maxW = Math.max(220, vw - margin * 2);
-  const maxH = Math.max(180, vh - margin * 2);
-  const minW = Math.min(280, maxW);
-  const minH = Math.min(220, maxH);
-  const w = clampValue(Math.round(box.w), minW, maxW);
-  const h = clampValue(Math.round(box.h), minH, maxH);
-  const x = clampValue(
-    Math.round(box.x),
-    margin,
-    Math.max(margin, vw - w - margin),
-  );
-  const y = clampValue(
-    Math.round(box.y),
-    margin,
-    Math.max(margin, vh - h - margin),
-  );
-  return { x, y, w, h };
+function readDisplayProfile(): DisplayProfileInput {
+  const { vw, vh } = viewportBounds();
+  return {
+    viewportW: vw,
+    viewportH: vh,
+    screenW: Math.max(vw, Math.round(window.screen?.width || vw)),
+    screenH: Math.max(vh, Math.round(window.screen?.height || vh)),
+    dpr: Math.max(0.5, window.devicePixelRatio || 1),
+    coarsePointer:
+      typeof window.matchMedia === "function"
+        ? window.matchMedia("(pointer: coarse)").matches
+        : false,
+    maxTouchPoints: window.navigator?.maxTouchPoints ?? 0,
+  };
+}
+
+function toScreenRect(node: Element | null): ScreenRect | null {
+  if (!node) return null;
+  const r = node.getBoundingClientRect();
+  if (r.width <= 0 && r.height <= 0) return null;
+  return {
+    left: r.left,
+    top: r.top,
+    right: r.right,
+    bottom: r.bottom,
+  };
+}
+
+function clampBox(box: ScratchpadBoxRect): ScratchpadBoxRect {
+  const { vw, vh } = viewportBounds();
+  return clampScratchpadBox(box, vw, vh);
+}
+
+function transformStrokeList(
+  list: readonly DrawStroke[],
+  fromPlan: ScratchpadLayoutPlan,
+  toPlan: ScratchpadLayoutPlan,
+): DrawStroke[] {
+  if (
+    fromPlan.padLeftPx === toPlan.padLeftPx &&
+    fromPlan.padTopPx === toPlan.padTopPx &&
+    fromPlan.cellPx === toPlan.cellPx &&
+    fromPlan.rowPx === toPlan.rowPx
+  ) {
+    return list.map((s) => ({
+      tool: s.tool,
+      color: s.color,
+      width: s.width,
+      points: s.points.map((p) => ({ x: p.x, y: p.y })),
+    }));
+  }
+  const scaleX = toPlan.cellPx / Math.max(1, fromPlan.cellPx);
+  const scaleY = toPlan.rowPx / Math.max(1, fromPlan.rowPx);
+  const widthScale = (scaleX + scaleY) / 2;
+  return list.map((s) => ({
+    tool: s.tool,
+    color: s.color,
+    width: Math.max(1, s.width * widthScale),
+    points: s.points.map((p) => ({
+      x: toPlan.padLeftPx + (p.x - fromPlan.padLeftPx) * scaleX,
+      y: toPlan.padTopPx + (p.y - fromPlan.padTopPx) * scaleY,
+    })),
+  }));
 }
 
 function colorHex(id: PenColorId): string {
@@ -183,7 +231,9 @@ export const scratchpad: ScratchpadApi = (() => {
   let temporarilyHidden = false;
   let expanded = false;
   let hasPlaced = false;
-  let userPositioned = false;
+  let userMoved = false;
+  let userResized = false;
+  let sizeStep: ScratchpadSizeStep = 0;
   let tool: DrawTool = "pen";
   let penColor: PenColorId = "black";
   let strokes: DrawStroke[] = [];
@@ -193,8 +243,9 @@ export const scratchpad: ScratchpadApi = (() => {
   let currentQuestion: Question | null = null;
   let renderedQuestionId: string | null = null;
   let renderedGrade = -1;
-  let rect: BoxRect = { x: 16, y: 16, w: 460, h: 380 };
-  let savedNormalRect: BoxRect | null = null;
+  let currentPlan: ScratchpadLayoutPlan | null = null;
+  let rect: ScratchpadBoxRect = { x: 16, y: 16, w: 460, h: 380 };
+  let savedNormalRect: ScratchpadBoxRect | null = null;
 
   let panelEl: HTMLElement | null = null;
   let headerEl: HTMLDivElement | null = null;
@@ -211,6 +262,10 @@ export const scratchpad: ScratchpadApi = (() => {
   let eraserLabelEl: HTMLSpanElement | null = null;
   let undoBtn: HTMLButtonElement | null = null;
   let clearBtn: HTMLButtonElement | null = null;
+  let sizeGroupEl: HTMLDivElement | null = null;
+  let sizeDownBtn: HTMLButtonElement | null = null;
+  let sizeAutoBtn: HTMLButtonElement | null = null;
+  let sizeUpBtn: HTMLButtonElement | null = null;
   let stageEl: HTMLDivElement | null = null;
   let bgEl: HTMLDivElement | null = null;
   let canvasEl: HTMLCanvasElement | null = null;
@@ -243,69 +298,91 @@ export const scratchpad: ScratchpadApi = (() => {
     }
   }
 
-  function computeDefaultRect(q: Question | null): BoxRect {
-    const { vw, vh, margin } = viewportBounds();
-    const isWritten = Boolean(q?.written);
-    const w =
-      vw >= 900
-        ? Math.min(512, vw - margin * 2)
-        : vw >= 640
-          ? Math.min(448, vw - margin * 2)
-          : Math.min(358, vw - margin * 2);
-    const h =
-      vw >= 900
-        ? Math.min(isWritten ? 388 : 326, vh - margin * 2)
-        : vw >= 640
-          ? Math.min(isWritten ? 376 : 326, Math.round(vh * 0.44))
-          : Math.min(isWritten ? 316 : 264, Math.round(vh * 0.48));
+  function isUserPositioned(): boolean {
+    return userMoved || userResized;
+  }
 
-    const answerRect =
-      app.querySelector('[data-testid="answer"]')?.getBoundingClientRect() ??
-      null;
-    const submitRect =
-      app.querySelector('[data-testid="submit"]')?.getBoundingClientRect() ??
-      null;
-    const problemRect =
-      (
+  function readObstacles(): LayoutObstacles {
+    return {
+      answerRect: toScreenRect(app.querySelector('[data-testid="answer"]')),
+      submitRect: toScreenRect(app.querySelector('[data-testid="submit"]')),
+      problemRect: toScreenRect(
         app.querySelector('[data-testid="problem"] > .math-text') ||
-        app.querySelector('[data-testid="problem"]')
-      )?.getBoundingClientRect() ?? null;
-    const keypadRect =
-      app.querySelector(".keypad-panel")?.getBoundingClientRect() ?? null;
+          app.querySelector('[data-testid="problem"]'),
+      ),
+      keypadRect: toScreenRect(app.querySelector(".keypad-panel")),
+    };
+  }
 
-    const rawCandidates: readonly [number, number][] = [
-      [
-        answerRect ? Math.max(margin, answerRect.left - 40) : margin,
-        answerRect ? answerRect.bottom + 12 : vh - h - margin,
-      ],
-      [margin, margin],
-      [margin, answerRect ? answerRect.top - h - 12 : margin],
-      [margin, vh - h - margin],
-      [vw - w - margin, vh - h - margin],
-      [vw - w - margin, margin],
-    ];
+  function buildLayout(
+    forExpanded: boolean,
+    fixedUserRect: boolean,
+    targetRect: ScratchpadBoxRect | null,
+    step: ScratchpadSizeStep = sizeStep,
+  ): ScratchpadLayoutPlan {
+    return computeScratchpadLayout({
+      display: readDisplayProfile(),
+      question: currentQuestion,
+      grade: uiGrade(),
+      sizeStep: step,
+      expanded: forExpanded,
+      userPositioned: fixedUserRect,
+      currentRect: targetRect ? { ...targetRect } : null,
+      obstacles: readObstacles(),
+    });
+  }
 
-    let best: BoxRect = clampBox({ x: margin, y: margin, w, h });
-    let bestScore = Number.POSITIVE_INFINITY;
-    for (const [cx, cy] of rawCandidates) {
-      const candidate = clampBox({ x: cx, y: cy, w, h });
-      const box = {
-        left: candidate.x,
-        top: candidate.y,
-        right: candidate.x + candidate.w,
-        bottom: candidate.y + candidate.h,
-      };
-      const score =
-        overlapArea(box, answerRect) * 10 +
-        overlapArea(box, submitRect) * 5 +
-        overlapArea(box, problemRect) * 2 +
-        overlapArea(box, keypadRect);
-      if (score < bestScore) {
-        bestScore = score;
-        best = candidate;
-      }
+  function applyLayoutCssVars(plan: ScratchpadLayoutPlan): void {
+    if (!panelEl) return;
+    panelEl.style.setProperty("--sp-cell", `${plan.cellPx}px`);
+    panelEl.style.setProperty("--sp-row", `${plan.rowPx}px`);
+    panelEl.style.setProperty("--sp-font", `${plan.fontPx}px`);
+    panelEl.style.setProperty("--sp-pad-top", `${plan.padTopPx}px`);
+    panelEl.style.setProperty("--sp-pad-left", `${plan.padLeftPx}px`);
+    panelEl.style.setProperty("--sp-hook-w", `${plan.hookWidthPx}px`);
+    panelEl.style.setProperty(
+      "--sp-hook-pad",
+      `${plan.prefixPaddingRightPx}px`,
+    );
+    panelEl.style.setProperty("--sp-dot", `${plan.dotPitchPx}px`);
+  }
+
+  function minRequiredBoxForPlan(plan: ScratchpadLayoutPlan): {
+    w: number;
+    h: number;
+  } {
+    if (!plan.isWritten) return { w: 280, h: 220 };
+    const prefixPx = Math.ceil(
+      plan.geometry.prefixEm * plan.fontPx + plan.prefixPaddingRightPx,
+    );
+    const stageW =
+      plan.padLeftPx + prefixPx + plan.cols * plan.cellPx + plan.padRightPx;
+    const stageH =
+      plan.padTopPx + (2 + plan.geometry.bottomMarginRows) * plan.rowPx;
+    const chromeH =
+      panelEl?.isConnected && headerEl && toolbarEl
+        ? headerEl.offsetHeight + toolbarEl.offsetHeight + 4
+        : rect.w >= 540
+          ? 100
+          : rect.w >= 340
+            ? 138
+            : 175;
+    return { w: Math.ceil(stageW + 4), h: Math.ceil(stageH + chromeH) };
+  }
+
+  function rescaleDrawingsForPlan(
+    prevPlan: ScratchpadLayoutPlan | null,
+    nextPlan: ScratchpadLayoutPlan,
+  ): void {
+    if (!prevPlan) return;
+    if (strokes.length) {
+      strokes = transformStrokeList(strokes, prevPlan, nextPlan);
     }
-    return best;
+    if (undoStack.length) {
+      undoStack = undoStack.map((snap) =>
+        transformStrokeList(snap, prevPlan, nextPlan),
+      );
+    }
   }
 
   function applyBoxStyles(): void {
@@ -364,6 +441,7 @@ export const scratchpad: ScratchpadApi = (() => {
   function updateControls(): void {
     const grade = uiGrade();
     const r = (value: string): string => KZUI.readable(value, grade);
+    const isWritten = Boolean(currentQuestion?.written);
 
     if (penBtn) {
       penBtn.setAttribute("aria-pressed", String(tool === "pen"));
@@ -386,6 +464,21 @@ export const scratchpad: ScratchpadApi = (() => {
     if (clearBtn) {
       clearBtn.disabled = strokes.length === 0;
     }
+    if (sizeGroupEl) {
+      sizeGroupEl.hidden = !isWritten;
+    }
+    if (sizeDownBtn) {
+      sizeDownBtn.disabled = !isWritten || sizeStep <= MIN_SIZE_STEP;
+      sizeDownBtn.classList.toggle("is-active", isWritten && sizeStep < 0);
+    }
+    if (sizeAutoBtn) {
+      sizeAutoBtn.disabled = !isWritten || sizeStep === 0;
+      sizeAutoBtn.classList.toggle("is-active", isWritten && sizeStep === 0);
+    }
+    if (sizeUpBtn) {
+      sizeUpBtn.disabled = !isWritten || sizeStep >= MAX_SIZE_STEP;
+      sizeUpBtn.classList.toggle("is-active", isWritten && sizeStep > 0);
+    }
     if (expandBtn) {
       expandBtn.setAttribute("aria-pressed", String(expanded));
       expandBtn.textContent = r(expanded ? "ふつう" : "広く");
@@ -401,9 +494,10 @@ export const scratchpad: ScratchpadApi = (() => {
     if (panelEl) {
       panelEl.setAttribute(
         "data-scratchpad-mode",
-        currentQuestion?.written ? "written" : "blank",
+        isWritten ? "written" : "blank",
       );
       panelEl.setAttribute("data-scratchpad-expanded", String(expanded));
+      panelEl.setAttribute("data-scratchpad-size-step", String(sizeStep));
     }
     if (canvasEl) {
       canvasEl.classList.toggle("is-eraser", tool === "eraser");
@@ -441,6 +535,25 @@ export const scratchpad: ScratchpadApi = (() => {
     if (clearBtn) {
       clearBtn.textContent = r("ぜんぶ消す");
       clearBtn.setAttribute("aria-label", r("ぜんぶ消す"));
+    }
+    if (sizeGroupEl) {
+      sizeGroupEl.setAttribute("aria-label", r("筆算の大きさ"));
+    }
+    if (sizeDownBtn) {
+      const downLabel = r("筆算を小さくする");
+      sizeDownBtn.setAttribute("aria-label", downLabel);
+      sizeDownBtn.setAttribute("title", downLabel);
+    }
+    if (sizeAutoBtn) {
+      const autoLabel = r("筆算を自動の大きさに戻す");
+      sizeAutoBtn.textContent = r("自動");
+      sizeAutoBtn.setAttribute("aria-label", autoLabel);
+      sizeAutoBtn.setAttribute("title", autoLabel);
+    }
+    if (sizeUpBtn) {
+      const upLabel = r("筆算を大きくする");
+      sizeUpBtn.setAttribute("aria-label", upLabel);
+      sizeUpBtn.setAttribute("title", upLabel);
     }
     if (canvasEl) {
       canvasEl.setAttribute("aria-label", r("計算ゾーンの手書きスペース"));
@@ -510,26 +623,92 @@ export const scratchpad: ScratchpadApi = (() => {
     activeStroke = null;
   }
 
+  function applySizeStep(nextStepRaw: number, announcement: string): void {
+    if (!currentQuestion?.written) return;
+    const nextStep = normalizeSizeStep(nextStepRaw);
+    if (nextStep === sizeStep) return;
+    const prevStep = sizeStep;
+    const prevPlan = currentPlan;
+    sizeStep = nextStep;
+
+    const { vw, vh } = viewportBounds();
+    let nextPlan: ScratchpadLayoutPlan;
+    if (!userResized && !expanded) {
+      nextPlan = buildLayout(false, false, null, sizeStep);
+      if (userMoved) {
+        rect = clampScratchpadBox(
+          { x: rect.x, y: rect.y, w: nextPlan.rect.w, h: nextPlan.rect.h },
+          vw,
+          vh,
+        );
+        if (rect.w < nextPlan.rect.w || rect.h < nextPlan.rect.h) {
+          nextPlan = buildLayout(false, true, rect, sizeStep);
+        }
+      } else {
+        rect = nextPlan.rect;
+      }
+    } else {
+      nextPlan = buildLayout(expanded, true, rect, sizeStep);
+      if (
+        nextStep > prevStep &&
+        prevPlan &&
+        nextPlan.cellPx <= prevPlan.cellPx
+      ) {
+        const freePlan = buildLayout(false, false, null, sizeStep);
+        if (freePlan.cellPx > prevPlan.cellPx) {
+          expanded = false;
+          rect = clampScratchpadBox(
+            {
+              x: rect.x,
+              y: rect.y,
+              w: Math.max(rect.w, freePlan.rect.w),
+              h: Math.max(rect.h, freePlan.rect.h),
+            },
+            vw,
+            vh,
+          );
+          nextPlan = buildLayout(false, true, rect, sizeStep);
+        }
+      }
+    }
+
+    rescaleDrawingsForPlan(prevPlan, nextPlan);
+    currentPlan = nextPlan;
+    applyLayoutCssVars(nextPlan);
+    applyBoxStyles();
+    syncCanvasSize();
+    redraw();
+    updateControls();
+    scheduleCanvasSync();
+    announce(announcement);
+  }
+
+  function stepWrittenSize(delta: -1 | 1): void {
+    applySizeStep(
+      sizeStep + delta,
+      delta > 0 ? "筆算を大きくしました。" : "筆算を小さくしました。",
+    );
+  }
+
+  function resetWrittenSize(): void {
+    applySizeStep(0, "筆算を自動の大きさに戻しました。");
+  }
+
   function toggleExpand(): void {
-    const { vw, vh, margin } = viewportBounds();
+    const { vw, vh } = viewportBounds();
     if (!expanded) {
       savedNormalRect = { ...rect };
       expanded = true;
-      const targetW =
-        vw >= 760 ? Math.min(820, Math.round(vw * 0.72)) : vw - margin * 2;
-      const targetH =
-        vh >= 680 ? Math.min(620, Math.round(vh * 0.7)) : Math.round(vh * 0.64);
-      rect = clampBox({
-        x: rect.x,
-        y: rect.y,
-        w: targetW,
-        h: targetH,
-      });
+      rect = computeExpandedRect(vw, vh, rect);
     } else {
       expanded = false;
-      rect = clampBox(savedNormalRect ?? computeDefaultRect(currentQuestion));
+      rect = clampBox(
+        savedNormalRect ??
+          currentPlan?.rect ??
+          buildLayout(false, false, null, sizeStep).rect,
+      );
     }
-    userPositioned = true;
+    userResized = true;
     applyBoxStyles();
     syncCanvasSize();
     redraw();
@@ -562,7 +741,10 @@ export const scratchpad: ScratchpadApi = (() => {
     const stroke: DrawStroke = {
       tool,
       color: tool === "eraser" ? "#000000" : colorHex(penColor),
-      width: tool === "eraser" ? ERASER_WIDTH : PEN_WIDTH,
+      width:
+        tool === "eraser"
+          ? (currentPlan?.eraserWidthPx ?? DEFAULT_ERASER_WIDTH)
+          : (currentPlan?.penWidthPx ?? DEFAULT_PEN_WIDTH),
       points: [point],
     };
     activeStroke = stroke;
@@ -666,7 +848,7 @@ export const scratchpad: ScratchpadApi = (() => {
         w: rect.w,
         h: rect.h,
       });
-      userPositioned = true;
+      userMoved = true;
       applyBoxStyles();
       return;
     }
@@ -693,7 +875,7 @@ export const scratchpad: ScratchpadApi = (() => {
           expanded = false;
           updateControls();
         }
-        userPositioned = true;
+        userResized = true;
         applyBoxStyles();
         syncCanvasSize();
         redraw();
@@ -762,7 +944,7 @@ export const scratchpad: ScratchpadApi = (() => {
       h: clampValue(rect.h + deltaY, minH, maxH),
     };
     expanded = false;
-    userPositioned = true;
+    userResized = true;
     applyBoxStyles();
     syncCanvasSize();
     redraw();
@@ -913,6 +1095,47 @@ export const scratchpad: ScratchpadApi = (() => {
       disabled: true,
     });
 
+    sizeDownBtn = el(
+      "button",
+      {
+        type: "button",
+        class: "scratchpad-size-btn",
+        "data-testid": "scratchpad-size-down",
+        "aria-label": "筆算を小さくする",
+        title: "筆算を小さくする",
+        onClick: () => stepWrittenSize(-1),
+      },
+      [makeSvgIcon(ZOOM_OUT_ICON_PATH)],
+    );
+    sizeAutoBtn = button("自動", resetWrittenSize, {
+      class: "scratchpad-size-btn",
+      "data-testid": "scratchpad-size-auto",
+      "aria-label": "筆算を自動の大きさに戻す",
+      title: "筆算を自動の大きさに戻す",
+    });
+    sizeUpBtn = el(
+      "button",
+      {
+        type: "button",
+        class: "scratchpad-size-btn",
+        "data-testid": "scratchpad-size-up",
+        "aria-label": "筆算を大きくする",
+        title: "筆算を大きくする",
+        onClick: () => stepWrittenSize(1),
+      },
+      [makeSvgIcon(ZOOM_IN_ICON_PATH)],
+    );
+    sizeGroupEl = el(
+      "div",
+      {
+        class: "scratchpad-size-group",
+        role: "group",
+        "data-testid": "scratchpad-size-group",
+        "aria-label": "筆算の大きさ",
+      },
+      [sizeDownBtn, sizeAutoBtn, sizeUpBtn],
+    );
+
     toolbarEl = el(
       "div",
       {
@@ -920,7 +1143,7 @@ export const scratchpad: ScratchpadApi = (() => {
         role: "toolbar",
         "aria-label": "計算ゾーンのどうぐ",
       },
-      [penBtn, colorsGroupEl, eraserBtn, undoBtn, clearBtn],
+      [penBtn, colorsGroupEl, eraserBtn, undoBtn, clearBtn, sizeGroupEl],
     );
 
     bgEl = el("div", {
@@ -964,6 +1187,7 @@ export const scratchpad: ScratchpadApi = (() => {
         "data-testid": "scratchpad",
         "data-scratchpad-mode": "blank",
         "data-scratchpad-expanded": "false",
+        "data-scratchpad-size-step": "0",
       },
       [headerEl, toolbarEl, stageEl],
     );
@@ -982,23 +1206,58 @@ export const scratchpad: ScratchpadApi = (() => {
     }
     ensurePanel();
     if (!panelEl) return;
-    if (!hasPlaced) {
-      rect = computeDefaultRect(currentQuestion);
-      hasPlaced = true;
-    }
     const grade = uiGrade();
     const gradeChanged = renderedGrade !== grade;
+    const qid = currentQuestion.questionId ?? null;
+    const needsBg =
+      gradeChanged ||
+      renderedQuestionId !== qid ||
+      (!bgEl?.childElementCount && Boolean(currentQuestion.written));
+
+    if (!hasPlaced || !currentPlan) {
+      const plan = buildLayout(
+        expanded,
+        isUserPositioned(),
+        isUserPositioned() ? rect : null,
+        sizeStep,
+      );
+      currentPlan = plan;
+      rect = plan.rect;
+      hasPlaced = true;
+    } else if (needsBg) {
+      const userLocked = expanded || isUserPositioned();
+      let plan = buildLayout(
+        expanded,
+        userLocked,
+        userLocked ? rect : null,
+        sizeStep,
+      );
+      if (userLocked && !expanded) {
+        const req = minRequiredBoxForPlan(plan);
+        if (rect.w < req.w || rect.h < req.h) {
+          rect = clampBox({
+            x: rect.x,
+            y: rect.y,
+            w: Math.max(rect.w, req.w),
+            h: Math.max(rect.h, req.h),
+          });
+          plan = buildLayout(false, true, rect, sizeStep);
+        }
+      } else if (!userLocked) {
+        rect = plan.rect;
+      }
+      currentPlan = plan;
+    }
+
+    if (currentPlan) {
+      applyLayoutCssVars(currentPlan);
+    }
     if (gradeChanged) {
       refreshLabels();
     } else {
       updateControls();
     }
-    const qid = currentQuestion.questionId ?? null;
-    if (
-      gradeChanged ||
-      renderedQuestionId !== qid ||
-      (!bgEl?.childElementCount && Boolean(currentQuestion.written))
-    ) {
+    if (needsBg) {
       renderBackground();
     }
     applyBoxStyles();
@@ -1037,8 +1296,11 @@ export const scratchpad: ScratchpadApi = (() => {
         temporarilyHidden = false;
         expanded = false;
         hasPlaced = false;
-        userPositioned = false;
+        userMoved = false;
+        userResized = false;
+        sizeStep = 0;
         savedNormalRect = null;
+        currentPlan = null;
         currentRunId = null;
         currentQuestionId = null;
         currentQuestion = null;
@@ -1057,8 +1319,11 @@ export const scratchpad: ScratchpadApi = (() => {
         open = false;
         expanded = false;
         hasPlaced = false;
-        userPositioned = false;
+        userMoved = false;
+        userResized = false;
+        sizeStep = 0;
         savedNormalRect = null;
+        currentPlan = null;
         resetDrawingState();
       }
 
@@ -1068,6 +1333,9 @@ export const scratchpad: ScratchpadApi = (() => {
         currentQuestionId = qid;
         renderedQuestionId = null;
         resetDrawingState();
+        if (!expanded && !isUserPositioned()) {
+          hasPlaced = false;
+        }
       }
 
       const paused = run.pauseReasons.includes("manual");
@@ -1076,9 +1344,6 @@ export const scratchpad: ScratchpadApi = (() => {
       temporarilyHidden = paused || support;
 
       if (open && !temporarilyHidden) {
-        if (questionChanged && panelEl) {
-          renderBackground();
-        }
         mountIfVisible();
       } else {
         root.replaceChildren();
@@ -1087,19 +1352,18 @@ export const scratchpad: ScratchpadApi = (() => {
     },
     reposition: (): void => {
       if (!open || temporarilyHidden || !panelEl?.isConnected) return;
+      const { vw, vh } = viewportBounds();
       if (expanded) {
-        const { vw, vh, margin } = viewportBounds();
-        rect = clampBox({
-          x: rect.x,
-          y: rect.y,
-          w: vw >= 760 ? Math.min(820, Math.round(vw * 0.72)) : vw - margin * 2,
-          h:
-            vh >= 680
-              ? Math.min(620, Math.round(vh * 0.7))
-              : Math.round(vh * 0.64),
-        });
-      } else if (!userPositioned) {
-        rect = computeDefaultRect(currentQuestion);
+        rect = computeExpandedRect(vw, vh, rect);
+      } else if (!isUserPositioned()) {
+        const prevPlan = currentPlan;
+        const nextPlan = buildLayout(false, false, null, sizeStep);
+        rect = nextPlan.rect;
+        if (prevPlan && (strokes.length || undoStack.length)) {
+          rescaleDrawingsForPlan(prevPlan, nextPlan);
+        }
+        currentPlan = nextPlan;
+        applyLayoutCssVars(nextPlan);
       } else {
         rect = clampBox(rect);
       }

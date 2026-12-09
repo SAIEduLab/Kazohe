@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta
       name="description"
-      content="小学1〜6年の算数を、自分のペースで練習できる、かぞへ v0.3.0。ネットにつながずに使えます。"
+      content="小学1〜6年の算数を、自分のペースで練習できる、かぞへ v0.3.1。ネットにつながずに使えます。"
     />
     <meta name="color-scheme" content="light" />
-    <title>かぞへ v0.3.0</title>
+    <title>かぞへ v0.3.1</title>
     <style>
 :root {
   font-family: "BIZ UDPGothic", "Yu Gothic", Meiryo, system-ui, sans-serif;
@@ -1878,7 +1878,8 @@ body[data-screen="menu"] {
 }
 .scratchpad-toggle[aria-pressed="true"]:hover:not(:disabled),
 .scratchpad-tool[aria-pressed="true"]:hover:not(:disabled),
-.scratchpad-expand[aria-pressed="true"]:hover:not(:disabled) {
+.scratchpad-expand[aria-pressed="true"]:hover:not(:disabled),
+.scratchpad-size-btn.is-active:hover:not(:disabled) {
   background: #00675f;
   color: #fff;
   border-color: #00675f;
@@ -1962,8 +1963,8 @@ body[data-screen="menu"] {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
-  padding: 5px 8px;
+  gap: 3px;
+  padding: 5px 5px;
   background: #f5f9f6;
   border-bottom: 1px solid #d5e2dc;
   flex-shrink: 0;
@@ -1976,9 +1977,9 @@ body[data-screen="menu"] {
   justify-content: center;
   gap: 3px;
   min-height: 36px;
-  padding: 4px 7px;
+  padding: 4px 5px;
   border-radius: 10px;
-  font-size: 0.73rem;
+  font-size: 0.72rem;
   line-height: 1.25;
   white-space: nowrap;
 }
@@ -1988,10 +1989,10 @@ body[data-screen="menu"] {
 .scratchpad-colors {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
 }
 .scratchpad-color {
-  padding: 4px 6px;
+  padding: 4px 5px;
   background: #fff;
   border-color: #c2d1cb;
 }
@@ -2024,6 +2025,41 @@ body[data-screen="menu"] {
   background: #fdeceb;
   border-color: #c77670;
 }
+.scratchpad-size-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid #c2d1cb;
+  border-radius: 10px;
+  background: #eaf2ee;
+}
+.scratchpad-size-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 3px 6px;
+  border-radius: 8px;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  background: #fff;
+  border-color: #c2d1cb;
+  transition: none;
+}
+.scratchpad-size-btn.is-active {
+  background: #0e5953;
+  color: #fff;
+  border-color: #0e5953;
+}
+.scratchpad-size-btn.is-active:disabled {
+  background: #dceee8;
+  color: #0e5953;
+  border-color: #7eb6ad;
+  opacity: 1;
+}
 .scratchpad-stage {
   position: relative;
   flex: 1 1 auto;
@@ -2031,7 +2067,7 @@ body[data-screen="menu"] {
   overflow: hidden;
   background-color: #fffef9;
   background-image: radial-gradient(circle, #c6d5ce 1.15px, transparent 1.15px);
-  background-size: 17px 17px;
+  background-size: var(--sp-dot, 17px) var(--sp-dot, 17px);
   background-position: 0 0;
 }
 .scratchpad-bg {
@@ -2045,14 +2081,14 @@ body[data-screen="menu"] {
 }
 .scratchpad-written-anchor {
   position: absolute;
-  top: 44px;
-  left: 44px;
+  top: var(--sp-pad-top, 44px);
+  left: var(--sp-pad-left, 44px);
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
 }
 .scratchpad-written-anchor.is-division {
-  top: 22px;
+  top: var(--sp-pad-top, 22px);
 }
 .scratchpad-written-anchor .written-wrap {
   margin: 0;
@@ -2068,15 +2104,21 @@ body[data-screen="menu"] {
   overflow: visible;
 }
 .scratchpad-written-anchor .written-board {
-  --cell: 34px;
-  --row: 42px;
+  --cell: var(--sp-cell, 34px);
+  --row: var(--sp-row, 42px);
   margin: 0;
   color: #243857;
 }
 .scratchpad-written-anchor .written-equation {
-  font-size: 24px;
+  font-size: var(--sp-font, 24px);
   height: var(--row);
   grid-template-columns: var(--prefix) calc(var(--cols) * var(--cell));
+}
+.scratchpad-written-anchor .written-prefix:has(.division-hook) {
+  padding-right: var(--sp-hook-pad, calc(var(--sp-hook-w, 24px) + 1px));
+}
+.scratchpad-written-anchor .division-hook {
+  width: var(--sp-hook-w, 24px);
 }
 .scratchpad-written-anchor .written-cell {
   border-right-color: #93aba888;
@@ -2113,11 +2155,7 @@ body[data-screen="menu"] {
   border-left: 1.5px solid #c5d6d0;
   border-radius: 12px 0 0 0;
   background:
-    repeating-linear-gradient(
-      -45deg,
-      transparent 0 4px,
-      #789890 4px 6px
-    ),
+    repeating-linear-gradient(-45deg, transparent 0 4px, #789890 4px 6px),
     #eef6f3ee;
   background-size:
     16px 16px,
@@ -2160,6 +2198,11 @@ body[data-screen="menu"] {
     padding: 4px 7px;
     font-size: 0.72rem;
   }
+  .scratchpad-size-btn {
+    min-height: 30px;
+    padding: 3px 5px;
+    font-size: 0.7rem;
+  }
 }
 /* ===== /計算ゾーン ===== */
     </style>
@@ -2171,7 +2214,7 @@ body[data-screen="menu"] {
       </div>
       <div>
         <h1 data-testid="app-title">
-          かぞへ <small>v0.3.0</small>
+          かぞへ <small>v0.3.1</small>
         </h1>
         <p>ひとつずつ、わかるをふやそう。</p>
       </div>
@@ -2186,13 +2229,13 @@ body[data-screen="menu"] {
       <div id="dialog-body"></div>
       <div id="dialog-actions" class="actions"></div>
     </dialog>
-    <footer>かぞへ v0.3.0 · じぶんのペースで、なんどでも。</footer>
+    <footer>かぞへ v0.3.1 · じぶんのペースで、なんどでも。</footer>
     <script id="kazohe-core">
 const { KZLanguage, KZWritten, KZ, KZTeaching } = (() => {
 "use strict";
   const catalogJson = [{"id":"G1-C09","grade":1,"category":"計算","unit":"いくつと いくつ","title":"9までの いくつといくつ","basePoints":100,"timeClass":"short","fallbackParent":"G1-N01","prerequisites":[],"sourceCodes":["M1A1"]},{"id":"G1-C01","grade":1,"category":"計算","unit":"いくつと いくつ","title":"たして10","basePoints":100,"timeClass":"short","fallbackParent":"G1-C09","prerequisites":[],"sourceCodes":["M1A1","M1A2"]},{"id":"G1-C02","grade":1,"category":"計算","unit":"たしざん(1)","title":"10までのたしざん","basePoints":100,"timeClass":"short","fallbackParent":"G1-C09","prerequisites":[],"sourceCodes":["M1A2"]},{"id":"G1-C04","grade":1,"category":"計算","unit":"ひきざん(1)","title":"10までのひきざん","basePoints":100,"timeClass":"short","fallbackParent":"G1-C02","prerequisites":[],"sourceCodes":["M1A2"]},{"id":"G1-C08","grade":1,"category":"計算","unit":"3つの かずの けいさん","title":"たしざん・ひきざんの 3つのかず","basePoints":200,"timeClass":"short","fallbackParent":"G1-C03","prerequisites":["G1-C05"],"sourceCodes":["M1A2"]},{"id":"G1-C03","grade":1,"category":"計算","unit":"たしざん(2)","title":"くりあがりのあるたしざん","basePoints":150,"timeClass":"short","fallbackParent":"G1-C01","prerequisites":["G1-C02"],"sourceCodes":["M1A2"]},{"id":"G1-C05","grade":1,"category":"計算","unit":"ひきざん(2)","title":"くりさがりのあるひきざん","basePoints":150,"timeClass":"short","fallbackParent":"G1-C01","prerequisites":["G1-C04"],"sourceCodes":["M1A2"]},{"id":"G1-N02","grade":1,"category":"数","unit":"大きい かず","title":"10のまとまり","basePoints":100,"timeClass":"short","fallbackParent":"G1-N01","prerequisites":[],"sourceCodes":["M1A1"]},{"id":"G1-N03","grade":1,"category":"数","unit":"大きい かず","title":"かずのならび","basePoints":100,"timeClass":"short","fallbackParent":"G1-N01","prerequisites":[],"sourceCodes":["M1A1"]},{"id":"G1-N01","grade":1,"category":"数","unit":"大きい かず","title":"かずをくらべる","basePoints":100,"timeClass":"short","fallbackParent":null,"prerequisites":[],"sourceCodes":["M1A1"]},{"id":"G1-C06","grade":1,"category":"計算","unit":"100までの かずの けいさん","title":"おおきいかずのたしざん","basePoints":150,"timeClass":"short","fallbackParent":"G1-N02","prerequisites":["G1-C02"],"sourceCodes":["M1A2"]},{"id":"G1-C07","grade":1,"category":"計算","unit":"100までの かずの けいさん","title":"おおきいかずのひきざん","basePoints":150,"timeClass":"short","fallbackParent":"G1-C04","prerequisites":["G1-N02"],"sourceCodes":["M1A2"]},{"id":"G2-C01","grade":2,"category":"計算","unit":"たし算と ひき算の ひっ算(1)","title":"2けたのたし算・くり上がりなし","basePoints":200,"timeClass":"long","fallbackParent":"G1-C06","prerequisites":[],"sourceCodes":["M2A2"]},{"id":"G2-C02","grade":2,"category":"計算","unit":"たし算と ひき算の ひっ算(1)","title":"2けたのたし算・くり上がりあり","basePoints":250,"timeClass":"long","fallbackParent":"G2-C01","prerequisites":["G1-C03"],"sourceCodes":["M2A2"]},{"id":"G2-C03","grade":2,"category":"計算","unit":"たし算と ひき算の ひっ算(1)","title":"2けたのひき算・くり下がりなし","basePoints":200,"timeClass":"long","fallbackParent":"G1-C07","prerequisites":[],"sourceCodes":["M2A2"]},{"id":"G2-C04","grade":2,"category":"計算","unit":"たし算と ひき算の ひっ算(1)","title":"2けたのひき算・くり下がりあり","basePoints":250,"timeClass":"long","fallbackParent":"G2-C03","prerequisites":["G1-C05"],"sourceCodes":["M2A2"]},{"id":"G2-C07","grade":2,"category":"計算","unit":"100を こえる 数","title":"百を単位にしたたし算・ひき算","basePoints":200,"timeClass":"short","fallbackParent":"G2-N02","prerequisites":["G1-C03"],"sourceCodes":["M2A2"]},{"id":"G2-C05","grade":2,"category":"計算","unit":"たし算と ひき算の ひっ算(2)","title":"3けた＋小さい数","basePoints":250,"timeClass":"long","fallbackParent":"G2-C02","prerequisites":[],"sourceCodes":["M2A2"]},{"id":"G2-C06","grade":2,"category":"計算","unit":"たし算と ひき算の ひっ算(2)","title":"3けた−小さい数","basePoints":250,"timeClass":"long","fallbackParent":"G2-C04","prerequisites":[],"sourceCodes":["M2A2"]},{"id":"G2-C08","grade":2,"category":"計算","unit":"かけ算(1)・(2)","title":"九九","basePoints":150,"timeClass":"short","fallbackParent":"G1-C08","prerequisites":[],"sourceCodes":["M2A3"]},{"id":"G2-C10","grade":2,"category":"計算","unit":"見方・考え方を ふかめよう","title":"たし算・ひき算の□","basePoints":250,"timeClass":"short","fallbackParent":"G2-C04","prerequisites":["G2-C02"],"sourceCodes":["M2A2"]},{"id":"G2-C09","grade":2,"category":"計算","unit":"かけ算の きまり","title":"簡単な2けた×1けた","basePoints":200,"timeClass":"short","fallbackParent":"G2-C08","prerequisites":["G1-C06"],"sourceCodes":["M2A3"]},{"id":"G2-N02","grade":2,"category":"数","unit":"1000を こえる 数","title":"十・百・千のまとまり","basePoints":150,"timeClass":"short","fallbackParent":"G1-N02","prerequisites":[],"sourceCodes":["M2A1"]},{"id":"G2-N01","grade":2,"category":"数","unit":"1000を こえる 数","title":"10000より小さい数をくらべる","basePoints":150,"timeClass":"short","fallbackParent":"G1-N01","prerequisites":[],"sourceCodes":["M2A1"]},{"id":"G2-N03","grade":2,"category":"数","unit":"分数","title":"同じ大きさに分けた1つ分","basePoints":150,"timeClass":"short","fallbackParent":"G1-C09","prerequisites":[],"sourceCodes":["M2A1"]},{"id":"G3-C09","grade":3,"category":"計算","unit":"わり算・あまりのあるわり算","title":"九九で考えるわり算","basePoints":250,"timeClass":"short","fallbackParent":"G2-C08","prerequisites":["G1-C04"],"sourceCodes":["M3A4"]},{"id":"G3-C10","grade":3,"category":"計算","unit":"わり算","title":"簡単な2けた÷1けた","basePoints":250,"timeClass":"short","fallbackParent":"G3-C09","prerequisites":["G2-N02"],"sourceCodes":["M3A4"]},{"id":"G3-C01","grade":3,"category":"計算","unit":"たし算とひき算の筆算","title":"3けたのたし算","basePoints":300,"timeClass":"long","fallbackParent":"G2-C05","prerequisites":["G2-C07"],"sourceCodes":["M3A2"]},{"id":"G3-C02","grade":3,"category":"計算","unit":"たし算とひき算の筆算","title":"3けたのひき算","basePoints":300,"timeClass":"long","fallbackParent":"G2-C06","prerequisites":[],"sourceCodes":["M3A2"]},{"id":"G3-C03","grade":3,"category":"計算","unit":"たし算とひき算の筆算","title":"4けたのたし算","basePoints":350,"timeClass":"long","fallbackParent":"G3-C01","prerequisites":[],"sourceCodes":["M3A2"]},{"id":"G3-C04","grade":3,"category":"計算","unit":"たし算とひき算の筆算","title":"4けたのひき算","basePoints":350,"timeClass":"long","fallbackParent":"G3-C02","prerequisites":[],"sourceCodes":["M3A2"]},{"id":"G3-N01","grade":3,"category":"数","unit":"一万をこえる数","title":"万を単位にした数をくらべる","basePoints":200,"timeClass":"short","fallbackParent":"G2-N01","prerequisites":[],"sourceCodes":["M3A1"]},{"id":"G3-N02","grade":3,"category":"数","unit":"一万をこえる数","title":"10倍・100倍・1000倍・10分の1","basePoints":200,"timeClass":"short","fallbackParent":"G2-N02","prerequisites":[],"sourceCodes":["M3A1"]},{"id":"G3-C05","grade":3,"category":"計算","unit":"1けたをかけるかけ算の筆算","title":"2けた×1けた","basePoints":300,"timeClass":"long","fallbackParent":"G2-C09","prerequisites":["G2-C02"],"sourceCodes":["M3A3"]},{"id":"G3-C06","grade":3,"category":"計算","unit":"1けたをかけるかけ算の筆算","title":"3けた×1けた","basePoints":350,"timeClass":"long","fallbackParent":"G3-C05","prerequisites":[],"sourceCodes":["M3A3"]},{"id":"G3-N05","grade":3,"category":"数","unit":"分数","title":"単位分数の何こ分","basePoints":200,"timeClass":"short","fallbackParent":"G2-N03","prerequisites":[],"sourceCodes":["M3A6"]},{"id":"G3-N06","grade":3,"category":"数","unit":"分数","title":"同じ分母の分数をくらべる","basePoints":200,"timeClass":"short","fallbackParent":"G3-N05","prerequisites":[],"sourceCodes":["M3A6"]},{"id":"G3-C13","grade":3,"category":"計算","unit":"分数","title":"1までの同分母のたし算","basePoints":250,"timeClass":"long","fallbackParent":"G3-N05","prerequisites":["G1-C02"],"sourceCodes":["M3A6"]},{"id":"G3-C14","grade":3,"category":"計算","unit":"分数","title":"1までの同分母のひき算","basePoints":250,"timeClass":"long","fallbackParent":"G3-C13","prerequisites":["G1-C04"],"sourceCodes":["M3A6"]},{"id":"G3-N03","grade":3,"category":"数","unit":"小数","title":"0.1の何こ分","basePoints":200,"timeClass":"short","fallbackParent":"G2-N02","prerequisites":[],"sourceCodes":["M3A5"]},{"id":"G3-N04","grade":3,"category":"数","unit":"小数","title":"小数第1位までをくらべる","basePoints":200,"timeClass":"short","fallbackParent":"G3-N03","prerequisites":[],"sourceCodes":["M3A5"]},{"id":"G3-C11","grade":3,"category":"計算","unit":"小数","title":"小数第1位までのたし算","basePoints":250,"timeClass":"long","fallbackParent":"G3-N03","prerequisites":["G2-C02"],"sourceCodes":["M3A5"]},{"id":"G3-C12","grade":3,"category":"計算","unit":"小数","title":"小数第1位までのひき算","basePoints":250,"timeClass":"long","fallbackParent":"G3-C11","prerequisites":["G2-C04"],"sourceCodes":["M3A5"]},{"id":"G3-C07","grade":3,"category":"計算","unit":"2けたをかけるかけ算の筆算","title":"2けた×2けた","basePoints":400,"timeClass":"long","fallbackParent":"G3-C05","prerequisites":["G3-C01"],"sourceCodes":["M3A3"]},{"id":"G3-C08","grade":3,"category":"計算","unit":"2けたをかけるかけ算の筆算","title":"3けた×2けた","basePoints":450,"timeClass":"long","fallbackParent":"G3-C07","prerequisites":["G3-C06"],"sourceCodes":["M3A3"]},{"id":"G3-C15","grade":3,"category":"計算","unit":"□を使った式","title":"かけ算・わり算の□","basePoints":300,"timeClass":"short","fallbackParent":"G3-C09","prerequisites":["G2-C10"],"sourceCodes":["M3A7"]},{"id":"G4-N02","grade":4,"category":"数","unit":"一億をこえる数","title":"万・億・兆のまとまり","basePoints":250,"timeClass":"short","fallbackParent":"G3-N02","prerequisites":[],"sourceCodes":["M4A1"]},{"id":"G4-N01","grade":4,"category":"数","unit":"一億をこえる数","title":"億・兆までの数をくらべる","basePoints":250,"timeClass":"short","fallbackParent":"G3-N01","prerequisites":[],"sourceCodes":["M4A1"]},{"id":"G4-C04","grade":4,"category":"計算","unit":"1けたでわるわり算の筆算","title":"2けた÷1けた","basePoints":350,"timeClass":"long","fallbackParent":"G3-C10","prerequisites":["G3-C09"],"sourceCodes":["M4A3"]},{"id":"G4-C05","grade":4,"category":"計算","unit":"1けたでわるわり算の筆算","title":"3けた÷1けた","basePoints":400,"timeClass":"long","fallbackParent":"G4-C04","prerequisites":[],"sourceCodes":["M4A3"]},{"id":"G4-N03","grade":4,"category":"数","unit":"小数","title":"0.01・0.001の何個分","basePoints":250,"timeClass":"short","fallbackParent":"G3-N03","prerequisites":[],"sourceCodes":["M4A4"]},{"id":"G4-N04","grade":4,"category":"数","unit":"小数","title":"小数第3位までをくらべる","basePoints":250,"timeClass":"short","fallbackParent":"G3-N04","prerequisites":["G4-N03"],"sourceCodes":["M4A4"]},{"id":"G4-C08","grade":4,"category":"計算","unit":"小数","title":"小数第3位までのたし算","basePoints":350,"timeClass":"long","fallbackParent":"G3-C11","prerequisites":["G4-N03"],"sourceCodes":["M4A4"]},{"id":"G4-C09","grade":4,"category":"計算","unit":"小数","title":"小数第3位までのひき算","basePoints":350,"timeClass":"long","fallbackParent":"G3-C12","prerequisites":["G4-N03"],"sourceCodes":["M4A4"]},{"id":"G4-C06","grade":4,"category":"計算","unit":"2けたでわるわり算の筆算","title":"2けた÷2けた","basePoints":400,"timeClass":"long","fallbackParent":"G4-C04","prerequisites":["G4-C03"],"sourceCodes":["M4A3"]},{"id":"G4-C07","grade":4,"category":"計算","unit":"2けたでわるわり算の筆算","title":"3けた÷2けた","basePoints":450,"timeClass":"long","fallbackParent":"G4-C06","prerequisites":["G4-C05"],"sourceCodes":["M4A3"]},{"id":"G4-C16","grade":4,"category":"計算","unit":"式と計算の順じょ","title":"かっこのある式","basePoints":400,"timeClass":"long","fallbackParent":"G4-C15","prerequisites":[],"sourceCodes":["M4A6"]},{"id":"G4-C15","grade":4,"category":"計算","unit":"式と計算の順じょ","title":"四則のまじった式","basePoints":350,"timeClass":"long","fallbackParent":"G3-C09","prerequisites":["G1-C08"],"sourceCodes":["M4A6"]},{"id":"G4-C17","grade":4,"category":"計算","unit":"式と計算の順じょ","title":"計算のきまりを使う□","basePoints":350,"timeClass":"long","fallbackParent":"G4-C16","prerequisites":["G3-C15"],"sourceCodes":["M4A7"]},{"id":"G4-C01","grade":4,"category":"計算","unit":"がい数とその計算","title":"四捨五入で概数","basePoints":250,"timeClass":"short","fallbackParent":"G3-N02","prerequisites":[],"sourceCodes":["M4A2"]},{"id":"G4-C02","grade":4,"category":"計算","unit":"がい数とその計算","title":"たし算・ひき算の見積もり","basePoints":300,"timeClass":"short","fallbackParent":"G4-C01","prerequisites":["G3-C01"],"sourceCodes":["M4A2"]},{"id":"G4-C03","grade":4,"category":"計算","unit":"がい数とその計算","title":"かけ算・わり算の見積もり","basePoints":300,"timeClass":"short","fallbackParent":"G4-C01","prerequisites":["G3-C09"],"sourceCodes":["M4A2"]},{"id":"G4-C10","grade":4,"category":"計算","unit":"小数のかけ算とわり算","title":"小数×整数","basePoints":400,"timeClass":"long","fallbackParent":"G3-C06","prerequisites":["G4-N03"],"sourceCodes":["M4A4"]},{"id":"G4-C11","grade":4,"category":"計算","unit":"小数のかけ算とわり算","title":"小数÷整数・割り切れる","basePoints":450,"timeClass":"long","fallbackParent":"G4-C05","prerequisites":["G4-N03"],"sourceCodes":["M4A4"]},{"id":"G4-C12","grade":4,"category":"計算","unit":"小数のかけ算とわり算","title":"整数÷整数で小数の商","basePoints":450,"timeClass":"long","fallbackParent":"G4-C11","prerequisites":[],"sourceCodes":["M4A4"]},{"id":"G4-N06","grade":4,"category":"数","unit":"分数","title":"仮分数と帯分数","basePoints":300,"timeClass":"long","fallbackParent":"G3-N05","prerequisites":["G3-C09"],"sourceCodes":["M4A5"]},{"id":"G4-C13","grade":4,"category":"計算","unit":"分数","title":"1をこえる同分母のたし算","basePoints":350,"timeClass":"long","fallbackParent":"G3-C13","prerequisites":["G4-N06"],"sourceCodes":["M4A5"]},{"id":"G4-C14","grade":4,"category":"計算","unit":"分数","title":"同分母のひき算・帯分数も","basePoints":350,"timeClass":"long","fallbackParent":"G3-C14","prerequisites":["G4-N06"],"sourceCodes":["M4A5"]},{"id":"G4-N05","grade":4,"category":"数","unit":"分数","title":"大きさの等しい分数","basePoints":250,"timeClass":"short","fallbackParent":"G3-N05","prerequisites":[],"sourceCodes":["M4A5"]},{"id":"G5-N06","grade":5,"category":"数","unit":"整数と小数","title":"整数・小数の10倍と10分の1","basePoints":300,"timeClass":"short","fallbackParent":"G4-N03","prerequisites":["G3-N02"],"sourceCodes":["M5A2"]},{"id":"G5-C01","grade":5,"category":"計算","unit":"小数のかけ算","title":"整数×小数","basePoints":450,"timeClass":"long","fallbackParent":"G4-C10","prerequisites":["G5-N06"],"sourceCodes":["M5A3"]},{"id":"G5-C02","grade":5,"category":"計算","unit":"小数のかけ算","title":"小数×小数","basePoints":500,"timeClass":"long","fallbackParent":"G5-C01","prerequisites":[],"sourceCodes":["M5A3"]},{"id":"G5-C03","grade":5,"category":"計算","unit":"小数のわり算","title":"小数でわる・割り切れる","basePoints":550,"timeClass":"long","fallbackParent":"G4-C11","prerequisites":["G5-N06"],"sourceCodes":["M5A3"]},{"id":"G5-C04","grade":5,"category":"計算","unit":"小数のわり算","title":"整数の商と小数のあまり","basePoints":550,"timeClass":"long","fallbackParent":"G5-C03","prerequisites":["G4-C07"],"sourceCodes":["M5A3"]},{"id":"G5-C05","grade":5,"category":"計算","unit":"小数のわり算","title":"商を四捨五入する","basePoints":550,"timeClass":"long","fallbackParent":"G5-C03","prerequisites":["G4-C01"],"sourceCodes":["M5A3"]},{"id":"G5-C09","grade":5,"category":"計算","unit":"小数のわり算","title":"小数をふくむ計算の順序","basePoints":550,"timeClass":"long","fallbackParent":"G5-C03","prerequisites":["G5-C02","G4-C16"],"sourceCodes":["M5A3"]},{"id":"G5-N01","grade":5,"category":"数","unit":"整数","title":"偶数と奇数","basePoints":300,"timeClass":"short","fallbackParent":"G3-C09","prerequisites":[],"sourceCodes":["M5A1"]},{"id":"G5-N03","grade":5,"category":"数","unit":"整数","title":"指定された順の倍数","basePoints":300,"timeClass":"short","fallbackParent":"G2-C08","prerequisites":[],"sourceCodes":["M5A1"]},{"id":"G5-N05","grade":5,"category":"数","unit":"整数","title":"最小公倍数","basePoints":350,"timeClass":"long","fallbackParent":"G5-N03","prerequisites":[],"sourceCodes":["M5A1"]},{"id":"G5-N02","grade":5,"category":"数","unit":"整数","title":"約数を全部見つける","basePoints":350,"timeClass":"long","fallbackParent":"G3-C09","prerequisites":[],"sourceCodes":["M5A1"]},{"id":"G5-N04","grade":5,"category":"数","unit":"整数","title":"最大公約数","basePoints":350,"timeClass":"long","fallbackParent":"G5-N02","prerequisites":[],"sourceCodes":["M5A1"]},{"id":"G5-N07","grade":5,"category":"数","unit":"分数","title":"約分","basePoints":350,"timeClass":"long","fallbackParent":"G5-N04","prerequisites":["G4-N05"],"sourceCodes":["M5A4"]},{"id":"G5-N08","grade":5,"category":"数","unit":"分数","title":"最小公倍数で通分","basePoints":400,"timeClass":"long","fallbackParent":"G5-N05","prerequisites":["G4-N05"],"sourceCodes":["M5A4"]},{"id":"G5-N09","grade":5,"category":"数","unit":"分数","title":"異分母の分数をくらべる","basePoints":350,"timeClass":"long","fallbackParent":"G5-N08","prerequisites":["G3-N06"],"sourceCodes":["M5A4"]},{"id":"G5-C06","grade":5,"category":"計算","unit":"分数","title":"異分母のたし算","basePoints":500,"timeClass":"long","fallbackParent":"G5-N08","prerequisites":["G5-N07","G4-C13"],"sourceCodes":["M5A5"]},{"id":"G5-C07","grade":5,"category":"計算","unit":"分数","title":"異分母のひき算","basePoints":500,"timeClass":"long","fallbackParent":"G5-C06","prerequisites":["G4-C14"],"sourceCodes":["M5A5"]},{"id":"G5-C08","grade":5,"category":"計算","unit":"分数","title":"帯分数をふくむ異分母の加減","basePoints":550,"timeClass":"long","fallbackParent":"G5-C07","prerequisites":["G4-N06"],"sourceCodes":["M5A5"]},{"id":"G5-N12","grade":5,"category":"数","unit":"分数","title":"わり算の答えを分数で","basePoints":350,"timeClass":"long","fallbackParent":"G5-N07","prerequisites":["G4-C12"],"sourceCodes":["M5A4"]},{"id":"G5-N11","grade":5,"category":"数","unit":"分数","title":"分数を小数へ","basePoints":350,"timeClass":"long","fallbackParent":"G4-C12","prerequisites":["G5-N10"],"sourceCodes":["M5A4"]},{"id":"G5-N10","grade":5,"category":"数","unit":"分数","title":"整数・小数を分数へ","basePoints":350,"timeClass":"long","fallbackParent":"G5-N07","prerequisites":["G4-N03"],"sourceCodes":["M5A4"]},{"id":"G5-N13","grade":5,"category":"数","unit":"変わり方","title":"式に数を当てはめる","basePoints":400,"timeClass":"long","fallbackParent":"G4-C16","prerequisites":[],"sourceCodes":["M5A6"]},{"id":"G6-N02","grade":6,"category":"数","unit":"文字と式","title":"文字に数を当てはめる","basePoints":500,"timeClass":"long","fallbackParent":"G5-N13","prerequisites":["G5-N10"],"sourceCodes":["M6A2"]},{"id":"G6-C01","grade":6,"category":"計算","unit":"分数×整数、分数÷整数","title":"分数×整数","basePoints":550,"timeClass":"long","fallbackParent":"G5-N07","prerequisites":["G2-C08"],"sourceCodes":["M6A1"]},{"id":"G6-C02","grade":6,"category":"計算","unit":"分数×整数、分数÷整数","title":"分数÷整数","basePoints":550,"timeClass":"long","fallbackParent":"G6-C01","prerequisites":["G6-N01"],"sourceCodes":["M6A1"]},{"id":"G6-C03","grade":6,"category":"計算","unit":"分数×分数","title":"真分数・仮分数のかけ算","basePoints":600,"timeClass":"long","fallbackParent":"G6-C01","prerequisites":["G5-N07"],"sourceCodes":["M6A1"]},{"id":"G6-C05","grade":6,"category":"計算","unit":"分数×分数","title":"帯分数をふくむかけ算","basePoints":650,"timeClass":"long","fallbackParent":"G6-C03","prerequisites":["G4-N06"],"sourceCodes":["M6A1"]},{"id":"G6-N01","grade":6,"category":"数","unit":"分数×分数","title":"逆数を求める","basePoints":400,"timeClass":"long","fallbackParent":"G5-N07","prerequisites":["G4-N06"],"sourceCodes":["M6A1"]},{"id":"G6-C04","grade":6,"category":"計算","unit":"分数÷分数","title":"真分数・仮分数のわり算","basePoints":650,"timeClass":"long","fallbackParent":"G6-C03","prerequisites":["G6-N01"],"sourceCodes":["M6A1"]},{"id":"G6-C06","grade":6,"category":"計算","unit":"分数÷分数","title":"帯分数をふくむわり算","basePoints":700,"timeClass":"long","fallbackParent":"G6-C04","prerequisites":["G6-C05"],"sourceCodes":["M6A1"]},{"id":"G6-C07","grade":6,"category":"計算","unit":"分数÷分数","title":"分数の四則・かっこ","basePoints":750,"timeClass":"long","fallbackParent":"G6-C04","prerequisites":["G5-C08","G4-C16"],"sourceCodes":["M6A1"]},{"id":"G6-C08","grade":6,"category":"計算","unit":"分数÷分数","title":"整数・小数・分数の混合計算","basePoints":800,"timeClass":"long","fallbackParent":"G6-C07","prerequisites":["G5-N10"],"sourceCodes":["M6A1"]}];
 
-  const APP_VERSION = "0.3.0";
+  const APP_VERSION = "0.3.1";
   // Compatibility of saved learning records is independent of the product release.
   const VERSION = "0.2";
   const STORAGE_KEY = "kazohe:v0.2:state";
@@ -2427,7 +2470,7 @@ const { KZLanguage, KZWritten, KZ, KZTeaching } = (() => {
     return structuredClone(x);
   }
   /* Official grade allocation and whole-word readings, embedded for offline use. */
-  const languageJson = {"source":{"title":"小学校学習指導要領（平成29年告示）学年別漢字配当表","url":"https://www.mext.go.jp/content/20230120-mxt_kyoiku02-100002604_01.pdf","pages":"42–45","counts":[80,160,200,202,193,191]},"allocations":["一右雨円王音下火花貝学気九休玉金空月犬見五口校左三山子四糸字耳七車手十出女小上森人水正生青夕石赤千川先早草足村大男竹中虫町天田土二日入年白八百文木本名目立力林六","引羽雲園遠何科夏家歌画回会海絵外角楽活間丸岩顔汽記帰弓牛魚京強教近兄形計元言原戸古午後語工公広交光考行高黄合谷国黒今才細作算止市矢姉思紙寺自時室社弱首秋週春書少場色食心新親図数西声星晴切雪船線前組走多太体台地池知茶昼長鳥朝直通弟店点電刀冬当東答頭同道読内南肉馬売買麦半番父風分聞米歩母方北毎妹万明鳴毛門夜野友用曜来里理話","悪安暗医委意育員院飲運泳駅央横屋温化荷界開階寒感漢館岸起期客究急級宮球去橋業曲局銀区苦具君係軽血決研県庫湖向幸港号根祭皿仕死使始指歯詩次事持式実写者主守取酒受州拾終習集住重宿所暑助昭消商章勝乗植申身神真深進世整昔全相送想息速族他打対待代第題炭短談着注柱丁帳調追定庭笛鉄転都度投豆島湯登等動童農波配倍箱畑発反坂板皮悲美鼻筆氷表秒病品負部服福物平返勉放味命面問役薬由油有遊予羊洋葉陽様落流旅両緑礼列練路和","愛案以衣位茨印英栄媛塩岡億加果貨課芽賀改械害街各覚潟完官管関観願岐希季旗器機議求泣給挙漁共協鏡競極熊訓軍郡群径景芸欠結建健験固功好香候康佐差菜最埼材崎昨札刷察参産散残氏司試児治滋辞鹿失借種周祝順初松笑唱焼照城縄臣信井成省清静席積折節説浅戦選然争倉巣束側続卒孫帯隊達単置仲沖兆低底的典伝徒努灯働特徳栃奈梨熱念敗梅博阪飯飛必票標不夫付府阜富副兵別辺変便包法望牧末満未民無約勇要養浴利陸良料量輪類令冷例連老労録","圧囲移因永営衛易益液演応往桜可仮価河過快解格確額刊幹慣眼紀基寄規喜技義逆久旧救居許境均禁句型経潔件険検限現減故個護効厚耕航鉱構興講告混査再災妻採際在財罪殺雑酸賛士支史志枝師資飼示似識質舎謝授修述術準序招証象賞条状常情織職制性政勢精製税責績接設絶祖素総造像増則測属率損貸態団断築貯張停提程適統堂銅導得毒独任燃能破犯判版比肥非費備評貧布婦武復複仏粉編弁保墓報豊防貿暴脈務夢迷綿輸余容略留領歴","胃異遺域宇映延沿恩我灰拡革閣割株干巻看簡危机揮貴疑吸供胸郷勤筋系敬警劇激穴券絹権憲源厳己呼誤后孝皇紅降鋼刻穀骨困砂座済裁策冊蚕至私姿視詞誌磁射捨尺若樹収宗就衆従縦縮熟純処署諸除承将傷障蒸針仁垂推寸盛聖誠舌宣専泉洗染銭善奏窓創装層操蔵臓存尊退宅担探誕段暖値宙忠著庁頂腸潮賃痛敵展討党糖届難乳認納脳派拝背肺俳班晩否批秘俵腹奮並陛閉片補暮宝訪亡忘棒枚幕密盟模訳郵優預幼欲翌乱卵覧裏律臨朗論"],"readings":{"判定するには問題数が足りません。":"もうすこし とくと、おすすめが わかるよ。","この回のScoreをたしかめよう。":"こんかいの とくてんを みてみよう。","このあそびかたはScoreを表示し、ベストは保存しません。":"とくてんは みられるよ。いちばんの きろくには のこさないよ。","自然な時間切れの最後の問題は、無答率の判定から除いています。誤答がなければ正解率の判定からも除いています。":"じかんぎれで こたえられなかった さいごの もんだいは、「こたえなかった わりあい」には いれないよ。まちがえていなければ、「せいかいの わりあい」にも いれないよ。","判定対象外":"おすすめを きめるには もんだいが たりなかったもの","ヒント後":"ヒントを みたあと","この回":"こんかい","今回":"こんかい","正確":"せいかく","問題数":"もんだいの かず","筆算":"ひっさん","点線":"てんせん","帯分数":"たいぶんすう","回答回数ベース正答率":"こたえた かいすうのうち、せいかいした わりあい","最終自力正解率":"さいごに じぶんで できた わりあい","初回正解率":"はじめにこたえてせいかいしたわりあい","自己ベスト":"いちばんの きろく","最初の誤答":"はじめの こたえ","未出題のまま終了":"まだ といていない もんだい","正の約数":"せいのやくすう","同じ大きさ":"おなじ おおきさ","繰り上がった数":"くりあがった かず","繰り上がり":"くりあがり","繰り下がり":"くりさがり","全部":"ぜんぶ","最初から":"はじめから","一の位":"いちのくらい","十の位":"じゅうのくらい","百の位":"ひゃくのくらい","千の位":"せんの くらい","下の数":"ひく かず","部分積":"かけて でた かず","入力":"いれる ところ","選択":"えらんだ","演出":"うごき","Score":"とくてん","数字":"すうじ","正解":"せいかい","正答":"こたえ","誤答":"まちがい","未回答":"まだ こたえていない","無答":"まだ こたえていない","学年":"がくねん","複数":"いくつか","最大コンボ":"いちばん れんぞくで できた","コンボ":"れんぞく","分子":"ぶんし","分母":"ぶんぼ","分数":"ぶんすう","整数":"せいすう","練習":"れんしゅう","記録":"きろく","名前":"なまえ","保存":"ほぞん","追加":"ついか","計算":"けいさん","説明":"せつめい","確認":"かくにん","方法":"やりかた","途中":"とちゅう","借り":"かり","場合":"とき","左":"ひだり","右":"みぎ","同じ":"おなじ","大きい":"おおきい","小さい":"ちいさい","数":"かず","位":"くらい","順":"じゅん","足す":"たす","書く":"かく","見る":"みる","消す":"けす","戻す":"もどす","残り":"のこり","残る":"のこる","入れ":"いれ","答え":"こたえ","解き直し":"ときなおし","含む":"ふくむ","問題":"もんだい","数える":"かぞえる","数えて":"かぞえて","数えよう":"かぞえよう","数え":"かぞえ","個数":"こすう","個":"こ","初め":"はじめ","合わせ":"あわせ","合わ":"あわ","取っ":"とっ","取る":"とる","取れ":"とれ","取った":"とった","引け":"ひけ","引い":"ひい","引く":"ひく","引こう":"ひこう","引か":"ひか","引き":"ひき","足し":"たし","確かめ":"たしかめ","確か":"たしか","考える":"かんがえる","考え":"かんがえ","作る":"つくる","作れ":"つくれ","作っ":"つくっ","分け":"わけ","分か":"わか","分の":"ぶんの","組分":"くみぶん","個分":"こぶん","何個":"なんこ","何組":"なんくみ","最後":"さいご","最初":"さいしょ","全体":"ぜんたい","等分":"とうぶん","以上":"いじょう","以下":"いか","元から":"もとから","元の":"もとの","元に":"もとに","元へ":"もとへ","元":"もと","残った":"のこった","残す":"のこす","残せ":"のこせ","区別":"くべつ","必要":"ひつよう","理由":"りゆう","現在値":"いまのかず","隣":"となり","左端":"ひだりはし","右端":"みぎはし","十分":"じゅうぶん","不足":"たりない","不足分":"たりないぶん","途中結果":"とちゅうのけっか","結果":"けっか","受け取る":"うけとる","受け取っ":"うけとっ","受け":"うけ","借りる":"かりる","借りられる":"かりられる","借りられ":"かりられ","借り元":"かりもと","借り先":"かりさき","貸す":"かす","渡す":"わたす","渡し":"わたし","渡っ":"わたっ","交換":"こうかん","まとまり":"まとまり","表す":"あらわす","表し":"あらわし","表せ":"あらわせ","直す":"なおす","直し":"なおし","小数点":"しょうすうてん","小数":"しょうすう","小数第":"しょうすうだい","第":"だい","整数部分":"せいすうぶぶん","小数部分":"しょうすうぶぶん","部分":"ぶぶん","倍率":"ばいりつ","倍":"ばい","単位":"たんい","桁":"けた","各位":"それぞれのくらい","各":"それぞれの","対応":"たいおう","同じ位":"おなじくらい","位取り":"くらいどり","位置":"いち","場所":"ばしょ","場所へ":"ばしょへ","示す":"しめす","示し":"しめし","手順":"てじゅん","一手":"いって","操作":"そうさ","手前":"てまえ","次":"つぎ","上":"うえ","下":"した","並べ":"ならべ","並ぶ":"ならぶ","そろえ":"そろえ","順序":"じゅんじょ","順番":"じゅんばん","戻る":"もどる","戻し":"もどし","戻せ":"もどせ","進む":"すすむ","進め":"すすめ","進もう":"すすもう","求め":"もとめ","見て":"みて","見よ":"みよ","見つけ":"みつけ","見える":"みえる","見当":"けんとう","見ている":"みている","多い":"おおい","多く":"おおく","大きさ":"おおきさ","大きく":"おおきく","小さく":"ちいさく","小さ":"ちいさ","保つ":"たもつ","保ち":"たもち","変わ":"かわ","変える":"かえる","変え":"かえ","増や":"ふや","減ら":"へら","超え":"こえ","超える":"こえる","足り":"たり","止め":"とめ","止ま":"とま","割り切れる":"わりきれる","割り切れ":"わりきれ","割られる":"わられる","割る":"わる","割り":"わり","割っ":"わっ","掛ける":"かける","掛け":"かけ","乗法":"じょうほう","除法":"じょほう","余り":"あまり","余る":"あまる","余っ":"あまっ","商":"しょう","積":"せき","加算":"たしざん","減算":"ひきざん","加減":"たしざんとひきざん","四捨五入":"ししゃごにゅう","丸め":"まるめ","丸い":"まるい","仮分数":"かぶんすう","仮の":"かりの","真分数":"しんぶんすう","約分":"やくぶん","通分":"つうぶん","約数":"やくすう","倍数":"ばいすう","最大公約数":"さいだいこうやくすう","最小公倍数":"さいしょうこうばいすう","共通":"きょうつう","逆数":"ぎゃくすう","偶数":"ぐうすう","奇数":"きすう","法則":"ほうそく","規則":"きそく","最小":"さいしょう","最大":"さいだい","最":"さい","正の":"せいの","正しく":"ただしく","正しい":"ただしい","指定":"してい","置き換え":"おきかえ","書き換え":"かきかえ","書い":"かい","書こ":"かこ","実際":"じっさい","試した":"ためした","試す":"ためす","試そ":"ためそ","試し":"ためし","実行":"じっこう","省い":"はぶい","省く":"はぶく","表して":"あらわして","表示":"ひょうじ","対応する":"たいおうする","選ぶ":"えらぶ","選ぼ":"えらぼ","選び":"えらび","選ん":"えらん","条件":"じょうけん","組合せ":"くみあわせ","正答率":"せいかいしたわりあい","正解率":"せいかいしたわりあい","無答率":"こたえなかったわりあい","率":"わりあい","回数":"かいすう","回目":"かいめ","回答":"こたえ","答える":"こたえる","答えた":"こたえた","終了":"おしまい","中断":"ちゅうだん","再開":"さいかい","時間":"じかん","時間切れ":"じかんぎれ","秒":"びょう","制限":"せいげん","限定":"げんてい","無制限":"むせいげん","自然":"しぜん","対象":"たいしょう","対象外":"たいしょうがい","除いて":"のぞいて","除く":"のぞく","含め":"ふくめ","含ま":"ふくま","両方":"りょうほう","全":"ぜん","全問":"ぜんもん","復元":"ふくげん","読込み":"よみこみ","読みこむ":"よみこむ","読み":"よみ","読め":"よめ","削除":"さくじょ","消し":"けし","消え":"きえ","文字":"もじ","失敗":"しっぱい","不正":"ただしくない","形式":"かたち","変更":"へんこう","設定":"せってい","音量":"おんりょう","音":"おと","効果":"こうか","強制":"きょうせい","推薦":"おすすめ","単体":"たんたい","端末":"たんまつ","本体":"ほんたい","利用":"つかうこと","利用者":"つかうひと","検証":"けんしょう","読み込め":"よみこめ","読み込む":"よみこむ","氏名":"なまえ","新しい":"あたらしい","同時":"どうじ","禁止":"きんし","英字":"えいじ","正方形":"せいほうけい","絵":"え","図":"ず","矢印":"やじるし","分":"ぶん","組":"くみ","人":"ひと","枚":"まい","一":"いち","二":"に","三":"さん","四":"よん","五":"ご","六":"ろく","七":"なな","八":"はち","九":"きゅう","十":"じゅう","百":"ひゃく","千":"せん","万":"まん","億":"おく","兆":"ちょう","年":"ねん","点":"てん","目":"め","元気":"げんき","くり上がり":"くりあがり","くり上がる":"くりあがる","くり上がった":"くりあがった","くり上げ":"くりあげ","くり下がり":"くりさがり","くり下がる":"くりさがる","くり下げ":"くりさげ","切り上げ":"きりあげ","切り下げ":"きりさげ","たし算":"たしざん","ひき算":"ひきざん","かけ算":"かけざん","わり算":"わりざん","四則":"しそく","混合計算":"こんごうけいさん","何個分":"なんこぶん","一番":"いちばん","番目":"ばんめ","番":"ばん","何":"なん","何を":"なにを","何倍":"なんばい","式":"しき","先に":"さきに","先":"さき","今":"いま","真上":"まうえ","立て":"たて","探す":"さがす","探そ":"さがそ","探し":"さがし","取ります":"とります","取り":"とり","作り":"つくり","作業用":"さぎょうよう","作業":"さぎょう","書き":"かき","書け":"かけ","書こう":"かこう","使い":"つかい","使え":"つかえ","使う":"つかう","使っ":"つかっ","使わ":"つかわ","使お":"つかお","中":"なか","一度":"いちど","何度":"なんど","度":"ど","回":"かい","割れる":"われる","割れば":"われば","切れる":"きれる","付け":"つけ","違い":"ちがい","違う":"ちがう","違って":"ちがって","比べ":"くらべ","比較":"くらべること","列":"れつ","出す":"だす","出し":"だし","出て":"でて","欄":"らん","移す":"うつす","移し":"うつし","移る":"うつる","移そう":"うつそう","決め":"きめ","決ま":"きま","動く":"うごく","動か":"うごか","向き":"むき","逆":"ぎゃく","補っ":"おぎなっ","補え":"おぎなえ","未満":"みまん","大小":"だいしょう","値":"あたい","重複":"じゅうふく","除い":"のぞい","来た":"きた","戻そう":"もどそう","表そう":"あらわそう","基準":"きじゅん","空いて":"あいて","入る":"はいる","間":"あいだ","外し":"はずし","末尾":"さいご","形":"かたち","段":"だん","取り組ん":"とりくん","少し":"すこし","助け":"たすけ","方":"かた","道筋":"みちすじ","道すじ":"みちすじ","大きすぎ":"おおきすぎ","長すぎ":"ながすぎ","替え":"かえ","集ま":"あつま","集め":"あつめ","調べ":"しらべ","示され":"しめされ","前":"まえ","後":"あと","続く":"つづく","埋め":"うめ","行う":"おこなう","範囲":"はんい","並び":"ならび","別":"べつ","残し":"のこし","忘れ":"わすれ","渡せ":"わたせ","置きかえ":"おきかえ","置きかわ":"おきかわ","問":"もん","初期化":"しょきか","根拠":"こんきょ","制作":"せいさく","開発":"かいはつ","小学":"しょうがく","小学校":"しょうがっこう","中心":"ちゅうしん","文部科学省":"もんぶかがくしょう","学習指導要領":"がくしゅうしどうようりょう","内容":"ないよう","出題範囲":"しゅつだいはんい","独自":"どくじ","設計":"せっけい","能力":"のうりょく","診断":"しんだん","検査":"けんさ","解説":"かいせつ","送信":"そうしん","閉じ":"とじ","簡単":"かんたん","同分母":"どうぶんぼ","異分母":"いぶんぼ","等しい":"ひとしい","概数":"がいすう","見積もり":"みつもり","当てはめ":"あてはめ","確認する":"たしかめる","三角":"さんかく","四角":"しかく","漢字":"かんじ","配当":"はいとう","学習":"がくしゅう","係数":"けいすう","直そう":"なおそう","起こら":"おこら","見積もる":"みつもる","見積も":"みつも","ひっ算":"ひっさん","見方":"みかた","がい数":"がいすう","九九":"くく","手書き":"てがき","ペンの色":"ペンのいろ","開く":"ひらく","開き":"ひらき","開い":"ひらい","広く":"ひろく","色":"いろ","黒":"くろ","赤":"あか","青":"あお"}};
+  const languageJson = {"source":{"title":"小学校学習指導要領（平成29年告示）学年別漢字配当表","url":"https://www.mext.go.jp/content/20230120-mxt_kyoiku02-100002604_01.pdf","pages":"42–45","counts":[80,160,200,202,193,191]},"allocations":["一右雨円王音下火花貝学気九休玉金空月犬見五口校左三山子四糸字耳七車手十出女小上森人水正生青夕石赤千川先早草足村大男竹中虫町天田土二日入年白八百文木本名目立力林六","引羽雲園遠何科夏家歌画回会海絵外角楽活間丸岩顔汽記帰弓牛魚京強教近兄形計元言原戸古午後語工公広交光考行高黄合谷国黒今才細作算止市矢姉思紙寺自時室社弱首秋週春書少場色食心新親図数西声星晴切雪船線前組走多太体台地池知茶昼長鳥朝直通弟店点電刀冬当東答頭同道読内南肉馬売買麦半番父風分聞米歩母方北毎妹万明鳴毛門夜野友用曜来里理話","悪安暗医委意育員院飲運泳駅央横屋温化荷界開階寒感漢館岸起期客究急級宮球去橋業曲局銀区苦具君係軽血決研県庫湖向幸港号根祭皿仕死使始指歯詩次事持式実写者主守取酒受州拾終習集住重宿所暑助昭消商章勝乗植申身神真深進世整昔全相送想息速族他打対待代第題炭短談着注柱丁帳調追定庭笛鉄転都度投豆島湯登等動童農波配倍箱畑発反坂板皮悲美鼻筆氷表秒病品負部服福物平返勉放味命面問役薬由油有遊予羊洋葉陽様落流旅両緑礼列練路和","愛案以衣位茨印英栄媛塩岡億加果貨課芽賀改械害街各覚潟完官管関観願岐希季旗器機議求泣給挙漁共協鏡競極熊訓軍郡群径景芸欠結建健験固功好香候康佐差菜最埼材崎昨札刷察参産散残氏司試児治滋辞鹿失借種周祝順初松笑唱焼照城縄臣信井成省清静席積折節説浅戦選然争倉巣束側続卒孫帯隊達単置仲沖兆低底的典伝徒努灯働特徳栃奈梨熱念敗梅博阪飯飛必票標不夫付府阜富副兵別辺変便包法望牧末満未民無約勇要養浴利陸良料量輪類令冷例連老労録","圧囲移因永営衛易益液演応往桜可仮価河過快解格確額刊幹慣眼紀基寄規喜技義逆久旧救居許境均禁句型経潔件険検限現減故個護効厚耕航鉱構興講告混査再災妻採際在財罪殺雑酸賛士支史志枝師資飼示似識質舎謝授修述術準序招証象賞条状常情織職制性政勢精製税責績接設絶祖素総造像増則測属率損貸態団断築貯張停提程適統堂銅導得毒独任燃能破犯判版比肥非費備評貧布婦武復複仏粉編弁保墓報豊防貿暴脈務夢迷綿輸余容略留領歴","胃異遺域宇映延沿恩我灰拡革閣割株干巻看簡危机揮貴疑吸供胸郷勤筋系敬警劇激穴券絹権憲源厳己呼誤后孝皇紅降鋼刻穀骨困砂座済裁策冊蚕至私姿視詞誌磁射捨尺若樹収宗就衆従縦縮熟純処署諸除承将傷障蒸針仁垂推寸盛聖誠舌宣専泉洗染銭善奏窓創装層操蔵臓存尊退宅担探誕段暖値宙忠著庁頂腸潮賃痛敵展討党糖届難乳認納脳派拝背肺俳班晩否批秘俵腹奮並陛閉片補暮宝訪亡忘棒枚幕密盟模訳郵優預幼欲翌乱卵覧裏律臨朗論"],"readings":{"判定するには問題数が足りません。":"もうすこし とくと、おすすめが わかるよ。","この回のScoreをたしかめよう。":"こんかいの とくてんを みてみよう。","このあそびかたはScoreを表示し、ベストは保存しません。":"とくてんは みられるよ。いちばんの きろくには のこさないよ。","自然な時間切れの最後の問題は、無答率の判定から除いています。誤答がなければ正解率の判定からも除いています。":"じかんぎれで こたえられなかった さいごの もんだいは、「こたえなかった わりあい」には いれないよ。まちがえていなければ、「せいかいの わりあい」にも いれないよ。","判定対象外":"おすすめを きめるには もんだいが たりなかったもの","ヒント後":"ヒントを みたあと","この回":"こんかい","今回":"こんかい","正確":"せいかく","問題数":"もんだいの かず","筆算":"ひっさん","点線":"てんせん","帯分数":"たいぶんすう","回答回数ベース正答率":"こたえた かいすうのうち、せいかいした わりあい","最終自力正解率":"さいごに じぶんで できた わりあい","初回正解率":"はじめにこたえてせいかいしたわりあい","自己ベスト":"いちばんの きろく","最初の誤答":"はじめの こたえ","未出題のまま終了":"まだ といていない もんだい","正の約数":"せいのやくすう","同じ大きさ":"おなじ おおきさ","繰り上がった数":"くりあがった かず","繰り上がり":"くりあがり","繰り下がり":"くりさがり","全部":"ぜんぶ","最初から":"はじめから","一の位":"いちのくらい","十の位":"じゅうのくらい","百の位":"ひゃくのくらい","千の位":"せんの くらい","下の数":"ひく かず","部分積":"かけて でた かず","入力":"いれる ところ","選択":"えらんだ","演出":"うごき","Score":"とくてん","数字":"すうじ","正解":"せいかい","正答":"こたえ","誤答":"まちがい","未回答":"まだ こたえていない","無答":"まだ こたえていない","学年":"がくねん","複数":"いくつか","最大コンボ":"いちばん れんぞくで できた","コンボ":"れんぞく","分子":"ぶんし","分母":"ぶんぼ","分数":"ぶんすう","整数":"せいすう","練習":"れんしゅう","記録":"きろく","名前":"なまえ","保存":"ほぞん","追加":"ついか","計算":"けいさん","説明":"せつめい","確認":"かくにん","方法":"やりかた","途中":"とちゅう","借り":"かり","場合":"とき","左":"ひだり","右":"みぎ","同じ":"おなじ","大きい":"おおきい","小さい":"ちいさい","数":"かず","位":"くらい","順":"じゅん","足す":"たす","書く":"かく","見る":"みる","消す":"けす","戻す":"もどす","残り":"のこり","残る":"のこる","入れ":"いれ","答え":"こたえ","解き直し":"ときなおし","含む":"ふくむ","問題":"もんだい","数える":"かぞえる","数えて":"かぞえて","数えよう":"かぞえよう","数え":"かぞえ","個数":"こすう","個":"こ","初め":"はじめ","合わせ":"あわせ","合わ":"あわ","取っ":"とっ","取る":"とる","取れ":"とれ","取った":"とった","引け":"ひけ","引い":"ひい","引く":"ひく","引こう":"ひこう","引か":"ひか","引き":"ひき","足し":"たし","確かめ":"たしかめ","確か":"たしか","考える":"かんがえる","考え":"かんがえ","作る":"つくる","作れ":"つくれ","作っ":"つくっ","分け":"わけ","分か":"わか","分の":"ぶんの","組分":"くみぶん","個分":"こぶん","何個":"なんこ","何組":"なんくみ","最後":"さいご","最初":"さいしょ","全体":"ぜんたい","等分":"とうぶん","以上":"いじょう","以下":"いか","元から":"もとから","元の":"もとの","元に":"もとに","元へ":"もとへ","元":"もと","残った":"のこった","残す":"のこす","残せ":"のこせ","区別":"くべつ","必要":"ひつよう","理由":"りゆう","現在値":"いまのかず","隣":"となり","左端":"ひだりはし","右端":"みぎはし","十分":"じゅうぶん","不足":"たりない","不足分":"たりないぶん","途中結果":"とちゅうのけっか","結果":"けっか","受け取る":"うけとる","受け取っ":"うけとっ","受け":"うけ","借りる":"かりる","借りられる":"かりられる","借りられ":"かりられ","借り元":"かりもと","借り先":"かりさき","貸す":"かす","渡す":"わたす","渡し":"わたし","渡っ":"わたっ","交換":"こうかん","まとまり":"まとまり","表す":"あらわす","表し":"あらわし","表せ":"あらわせ","直す":"なおす","直し":"なおし","小数点":"しょうすうてん","小数":"しょうすう","小数第":"しょうすうだい","第":"だい","整数部分":"せいすうぶぶん","小数部分":"しょうすうぶぶん","部分":"ぶぶん","倍率":"ばいりつ","倍":"ばい","単位":"たんい","桁":"けた","各位":"それぞれのくらい","各":"それぞれの","対応":"たいおう","同じ位":"おなじくらい","位取り":"くらいどり","位置":"いち","場所":"ばしょ","場所へ":"ばしょへ","示す":"しめす","示し":"しめし","手順":"てじゅん","一手":"いって","操作":"そうさ","手前":"てまえ","次":"つぎ","上":"うえ","下":"した","並べ":"ならべ","並ぶ":"ならぶ","そろえ":"そろえ","順序":"じゅんじょ","順番":"じゅんばん","戻る":"もどる","戻し":"もどし","戻せ":"もどせ","進む":"すすむ","進め":"すすめ","進もう":"すすもう","求め":"もとめ","見て":"みて","見よ":"みよ","見つけ":"みつけ","見える":"みえる","見当":"けんとう","見ている":"みている","多い":"おおい","多く":"おおく","大きさ":"おおきさ","大きく":"おおきく","小さく":"ちいさく","小さ":"ちいさ","保つ":"たもつ","保ち":"たもち","変わ":"かわ","変える":"かえる","変え":"かえ","増や":"ふや","減ら":"へら","超え":"こえ","超える":"こえる","足り":"たり","止め":"とめ","止ま":"とま","割り切れる":"わりきれる","割り切れ":"わりきれ","割られる":"わられる","割る":"わる","割り":"わり","割っ":"わっ","掛ける":"かける","掛け":"かけ","乗法":"じょうほう","除法":"じょほう","余り":"あまり","余る":"あまる","余っ":"あまっ","商":"しょう","積":"せき","加算":"たしざん","減算":"ひきざん","加減":"たしざんとひきざん","四捨五入":"ししゃごにゅう","丸め":"まるめ","丸い":"まるい","仮分数":"かぶんすう","仮の":"かりの","真分数":"しんぶんすう","約分":"やくぶん","通分":"つうぶん","約数":"やくすう","倍数":"ばいすう","最大公約数":"さいだいこうやくすう","最小公倍数":"さいしょうこうばいすう","共通":"きょうつう","逆数":"ぎゃくすう","偶数":"ぐうすう","奇数":"きすう","法則":"ほうそく","規則":"きそく","最小":"さいしょう","最大":"さいだい","最":"さい","正の":"せいの","正しく":"ただしく","正しい":"ただしい","指定":"してい","置き換え":"おきかえ","書き換え":"かきかえ","書い":"かい","書こ":"かこ","実際":"じっさい","試した":"ためした","試す":"ためす","試そ":"ためそ","試し":"ためし","実行":"じっこう","省い":"はぶい","省く":"はぶく","表して":"あらわして","表示":"ひょうじ","対応する":"たいおうする","選ぶ":"えらぶ","選ぼ":"えらぼ","選び":"えらび","選ん":"えらん","条件":"じょうけん","組合せ":"くみあわせ","正答率":"せいかいしたわりあい","正解率":"せいかいしたわりあい","無答率":"こたえなかったわりあい","率":"わりあい","回数":"かいすう","回目":"かいめ","回答":"こたえ","答える":"こたえる","答えた":"こたえた","終了":"おしまい","中断":"ちゅうだん","再開":"さいかい","時間":"じかん","時間切れ":"じかんぎれ","秒":"びょう","制限":"せいげん","限定":"げんてい","無制限":"むせいげん","自然":"しぜん","対象":"たいしょう","対象外":"たいしょうがい","除いて":"のぞいて","除く":"のぞく","含め":"ふくめ","含ま":"ふくま","両方":"りょうほう","全":"ぜん","全問":"ぜんもん","復元":"ふくげん","読込み":"よみこみ","読みこむ":"よみこむ","読み":"よみ","読め":"よめ","削除":"さくじょ","消し":"けし","消え":"きえ","文字":"もじ","失敗":"しっぱい","不正":"ただしくない","形式":"かたち","変更":"へんこう","設定":"せってい","音量":"おんりょう","音":"おと","効果":"こうか","強制":"きょうせい","推薦":"おすすめ","単体":"たんたい","端末":"たんまつ","本体":"ほんたい","利用":"つかうこと","利用者":"つかうひと","検証":"けんしょう","読み込め":"よみこめ","読み込む":"よみこむ","氏名":"なまえ","新しい":"あたらしい","同時":"どうじ","禁止":"きんし","英字":"えいじ","正方形":"せいほうけい","絵":"え","図":"ず","矢印":"やじるし","分":"ぶん","組":"くみ","人":"ひと","枚":"まい","一":"いち","二":"に","三":"さん","四":"よん","五":"ご","六":"ろく","七":"なな","八":"はち","九":"きゅう","十":"じゅう","百":"ひゃく","千":"せん","万":"まん","億":"おく","兆":"ちょう","年":"ねん","点":"てん","目":"め","元気":"げんき","くり上がり":"くりあがり","くり上がる":"くりあがる","くり上がった":"くりあがった","くり上げ":"くりあげ","くり下がり":"くりさがり","くり下がる":"くりさがる","くり下げ":"くりさげ","切り上げ":"きりあげ","切り下げ":"きりさげ","たし算":"たしざん","ひき算":"ひきざん","かけ算":"かけざん","わり算":"わりざん","四則":"しそく","混合計算":"こんごうけいさん","何個分":"なんこぶん","一番":"いちばん","番目":"ばんめ","番":"ばん","何":"なん","何を":"なにを","何倍":"なんばい","式":"しき","先に":"さきに","先":"さき","今":"いま","真上":"まうえ","立て":"たて","探す":"さがす","探そ":"さがそ","探し":"さがし","取ります":"とります","取り":"とり","作り":"つくり","作業用":"さぎょうよう","作業":"さぎょう","書き":"かき","書け":"かけ","書こう":"かこう","使い":"つかい","使え":"つかえ","使う":"つかう","使っ":"つかっ","使わ":"つかわ","使お":"つかお","中":"なか","一度":"いちど","何度":"なんど","度":"ど","回":"かい","割れる":"われる","割れば":"われば","切れる":"きれる","付け":"つけ","違い":"ちがい","違う":"ちがう","違って":"ちがって","比べ":"くらべ","比較":"くらべること","列":"れつ","出す":"だす","出し":"だし","出て":"でて","欄":"らん","移す":"うつす","移し":"うつし","移る":"うつる","移そう":"うつそう","決め":"きめ","決ま":"きま","動く":"うごく","動か":"うごか","向き":"むき","逆":"ぎゃく","補っ":"おぎなっ","補え":"おぎなえ","未満":"みまん","大小":"だいしょう","値":"あたい","重複":"じゅうふく","除い":"のぞい","来た":"きた","戻そう":"もどそう","表そう":"あらわそう","基準":"きじゅん","空いて":"あいて","入る":"はいる","間":"あいだ","外し":"はずし","末尾":"さいご","形":"かたち","段":"だん","取り組ん":"とりくん","少し":"すこし","助け":"たすけ","方":"かた","道筋":"みちすじ","道すじ":"みちすじ","大きすぎ":"おおきすぎ","長すぎ":"ながすぎ","替え":"かえ","集ま":"あつま","集め":"あつめ","調べ":"しらべ","示され":"しめされ","前":"まえ","後":"あと","続く":"つづく","埋め":"うめ","行う":"おこなう","範囲":"はんい","並び":"ならび","別":"べつ","残し":"のこし","忘れ":"わすれ","渡せ":"わたせ","置きかえ":"おきかえ","置きかわ":"おきかわ","問":"もん","初期化":"しょきか","根拠":"こんきょ","制作":"せいさく","開発":"かいはつ","小学":"しょうがく","小学校":"しょうがっこう","中心":"ちゅうしん","文部科学省":"もんぶかがくしょう","学習指導要領":"がくしゅうしどうようりょう","内容":"ないよう","出題範囲":"しゅつだいはんい","独自":"どくじ","設計":"せっけい","能力":"のうりょく","診断":"しんだん","検査":"けんさ","解説":"かいせつ","送信":"そうしん","閉じ":"とじ","簡単":"かんたん","同分母":"どうぶんぼ","異分母":"いぶんぼ","等しい":"ひとしい","概数":"がいすう","見積もり":"みつもり","当てはめ":"あてはめ","確認する":"たしかめる","三角":"さんかく","四角":"しかく","漢字":"かんじ","配当":"はいとう","学習":"がくしゅう","係数":"けいすう","直そう":"なおそう","起こら":"おこら","見積もる":"みつもる","見積も":"みつも","ひっ算":"ひっさん","見方":"みかた","がい数":"がいすう","九九":"くく","手書き":"てがき","ペンの色":"ペンのいろ","開く":"ひらく","開き":"ひらき","開い":"ひらい","広く":"ひろく","自動":"じどう","色":"いろ","黒":"くろ","赤":"あか","青":"あお"}};
 
   const KZLanguage = (() => {
     const data = languageJson;
@@ -10678,6 +10721,1023 @@ return { KZLanguage, KZWritten, KZ, KZTeaching };
     );
     return nodes;
   }
+  /* Adaptive layout, cell sizing, and placement optimizer for the floating scratchpad. */
+
+
+
+
+
+
+
+
+
+
+
+
+
+  const BASELINE_CELL_PX = 34;
+
+  const STEP_SCALES = Object.freeze(
+    {
+      "-2": 0.76,
+      "-1": 0.87,
+      "0": 1,
+      "1": 1.14,
+      "2": 1.3,
+    },
+  );
+
+  const EMPTY_GEOMETRY = Object.freeze({
+    isWritten: false,
+    operation: null,
+    cols: 0,
+    divisorDigits: 0,
+    divisorText: "",
+    hasDecimal: false,
+    decimalShiftNeeded: false,
+    multiplierDigits: 0,
+    divisionSteps: 0,
+    leftOverflowCols: 0,
+    rightExtraCols: 0,
+    prefixEm: 1.3,
+    topMarginCells: 0,
+    bottomMarginRows: 0,
+    leftMarginCells: 0,
+    rightMarginCells: 0,
+    totalRowsNeeded: 0,
+  });
+
+  function finiteOr(value, fallback) {
+    return Number.isFinite(value) ? value : fallback;
+  }
+
+  function clamp(value, min, max) {
+    return Math.max(min, Math.min(value, max));
+  }
+
+  function viewportMargin(vw) {
+    return vw >= 760 ? 12 : 8;
+  }
+
+  function viewportGap(vw) {
+    return vw >= 760 ? 10 : 8;
+  }
+
+  function stripPoint(text) {
+    return text.replaceAll(".", "");
+  }
+
+  function fracLength(text) {
+    const dot = text.indexOf(".");
+    return dot >= 0 ? text.length - dot - 1 : 0;
+  }
+
+  function padDecimalPlaces(text, scale) {
+    if (!scale) return text;
+    const dot = text.indexOf(".");
+    const whole = dot >= 0 ? text.slice(0, dot) : text;
+    const frac = dot >= 0 ? text.slice(dot + 1) : "";
+    return `${whole}.${frac.padEnd(scale, "0")}`;
+  }
+
+  function effectiveMultiplierDigits(bText) {
+    const raw = stripPoint(bText).replace(/^0+/, "");
+    if (!raw.length) return 1;
+    let count = 0;
+    for (let i = 0; i < raw.length; i++) {
+      if (raw[i] !== "0" || i === raw.length - 1) count++;
+    }
+    return Math.max(1, Math.min(4, count));
+  }
+
+  function estimateDivisionSteps(
+    av,
+    bv,
+    q,
+    quotientMode,
+  ) {
+    const sa = KZ.decimalPlaces(av);
+    const sb = KZ.decimalPlaces(bv);
+    if (!Number.isFinite(sa) || !Number.isFinite(sb)) {
+      return { steps: 2, shiftRight: 0, decimalTailCols: 0 };
+    }
+    const bn = BigInt(bv.n);
+    if (bn <= 0n) {
+      return { steps: 2, shiftRight: 0, decimalTailCols: 0 };
+    }
+    const scaleFactor = 10n ** BigInt(sb);
+    const movedA = KZ.calc("*", av, KZ.rat(scaleFactor));
+    const movedD = (bn * scaleFactor) / BigInt(bv.d);
+    let quotientPlaces = 0;
+    if (!quotientMode) {
+      if (q.roundPlaces !== undefined) {
+        quotientPlaces = Math.max(0, Math.min(4, q.roundPlaces + 1));
+      } else if (q.expressionAST) {
+        const exactPlaces = KZ.decimalPlaces(KZ.evaluate(q.expressionAST));
+        quotientPlaces = Number.isFinite(exactPlaces)
+          ? Math.min(4, exactPlaces)
+          : 3;
+      }
+    }
+    const movedAStr = KZ.format(movedA, "decimal");
+    const dotIdx = movedAStr.indexOf(".");
+    const intPart = dotIdx >= 0 ? movedAStr.slice(0, dotIdx) : movedAStr;
+    const fracPart = dotIdx >= 0 ? movedAStr.slice(dotIdx + 1) : "";
+    const tail = quotientMode
+      ? ""
+      : fracPart.padEnd(quotientPlaces, "0").slice(0, quotientPlaces);
+    const source = intPart + tail;
+
+    let remainder = 0n;
+    let started = false;
+    let activeSteps = 0;
+    let zeroSteps = 0;
+    for (let i = 0; i < source.length; i++) {
+      const partial = remainder * 10n + BigInt(source[i]);
+      const qd = partial / movedD;
+      const rem = partial - qd * movedD;
+      if (qd > 0n || started || i >= intPart.length - 1) {
+        started = true;
+        if (qd > 0n) activeSteps++;
+        else zeroSteps++;
+      }
+      remainder = rem;
+    }
+    const steps = Math.max(1, Math.min(5, activeSteps + zeroSteps * 0.25));
+    const shiftRight = Math.max(0, sb - sa);
+    const decimalTailCols = Math.max(0, tail.length - sa);
+    return { steps, shiftRight, decimalTailCols };
+  }
+
+  function normalizeSizeStep(step) {
+    const rounded = Math.round(finiteOr(step, 0));
+    if (rounded <= -2) return -2;
+    if (rounded === -1) return -1;
+    if (rounded === 1) return 1;
+    if (rounded >= 2) return 2;
+    return 0;
+  }
+
+  function classifyDisplayProfile(
+    input,
+    grade = 3,
+  ) {
+    const safeDpr = clamp(finiteOr(input.dpr, 1), 0.5, 4);
+    const vw = Math.max(240, Math.round(finiteOr(input.viewportW, 1280)));
+    const vh = Math.max(200, Math.round(finiteOr(input.viewportH, 800)));
+    const sw = Math.max(vw, Math.round(finiteOr(input.screenW, vw)));
+    const sh = Math.max(200, Math.round(finiteOr(input.screenH, vh)));
+    const safeGrade = clamp(Math.round(finiteOr(grade, 3)), 1, 6);
+    const isTouchPreferred = Boolean(
+      input.coarsePointer || finiteOr(input.maxTouchPoints, 0) > 0,
+    );
+    const shortEdge = Math.min(vw, vh);
+    const isCompactHeight = vh <= 840;
+
+    let profileKind;
+    if (vw < 600 || (shortEdge < 540 && input.coarsePointer)) {
+      profileKind = "mobile";
+    } else if (
+      (input.coarsePointer && shortEdge >= 600) ||
+      (isTouchPreferred && vw < 1024 && shortEdge >= 600) ||
+      (vw >= 600 && vw < 960 && vh >= 800)
+    ) {
+      profileKind = "tablet";
+    } else if (
+      (sw <= 1600 && sh <= 960) ||
+      (safeDpr >= 1.25 && sw <= 1920 && sh <= 1200) ||
+      (vh <= 820 && sw <= 1920) ||
+      (isTouchPreferred && sw <= 1920 && sh <= 1200)
+    ) {
+      profileKind = "chromebook-giga";
+    } else {
+      profileKind = "desktop";
+    }
+
+    let baseCellPx;
+    if (profileKind === "chromebook-giga") {
+      const smallDensityScreen = sw <= 1440 && safeDpr <= 1.3;
+      baseCellPx = smallDensityScreen ? 60 : 56;
+    } else if (profileKind === "tablet") {
+      baseCellPx = 56;
+    } else if (profileKind === "mobile") {
+      baseCellPx = 46;
+    } else {
+      baseCellPx = 52;
+    }
+
+    if (safeGrade <= 3) {
+      baseCellPx += profileKind === "mobile" ? 2 : 3;
+    }
+    if (
+      isTouchPreferred &&
+      (profileKind === "chromebook-giga" || profileKind === "desktop")
+    ) {
+      baseCellPx += 2;
+    }
+
+    const minCellPx =
+      profileKind === "mobile" ? 24 : profileKind === "tablet" ? 28 : 30;
+    const maxCellPx = profileKind === "mobile" ? 64 : 84;
+
+    return {
+      profileKind,
+      baseCellPx,
+      minCellPx,
+      maxCellPx,
+      isTouchPreferred,
+      isCompactHeight,
+    };
+  }
+
+  function analyzeWrittenGeometry(
+    question,
+  ) {
+    const ast = question?.expressionAST;
+    if (!question?.written || !ast || !ast.op) {
+      return EMPTY_GEOMETRY;
+    }
+    const opSymbol = ast.op;
+    let aStr = "";
+    let bStr = "";
+    let av;
+    let bv;
+    let resultStr = "";
+    try {
+      av = KZ.evaluate(ast.args[0]);
+      bv = KZ.evaluate(ast.args[1]);
+      aStr = KZ.format(av, "decimal");
+      bStr = KZ.format(bv, "decimal");
+      if (opSymbol !== "/") {
+        resultStr = KZ.format(KZ.evaluate(ast), "decimal");
+      }
+    } catch {
+      return EMPTY_GEOMETRY;
+    }
+
+    if (opSymbol === "+" || opSymbol === "-") {
+      const scale = Math.max(fracLength(aStr), fracLength(bStr));
+      aStr = padDecimalPlaces(aStr, scale);
+      bStr = padDecimalPlaces(bStr, scale);
+    }
+
+    const aDigits = stripPoint(aStr).length;
+    const bDigits = stripPoint(bStr).length;
+    const cols =
+      opSymbol === "/" ? Math.max(2, aDigits) : Math.max(2, aDigits, bDigits);
+
+    const hasDecimal =
+      aStr.includes(".") ||
+      bStr.includes(".") ||
+      question.answerSpec.type === "decimal" ||
+      Boolean(question.answerSpec.decimalRemainder) ||
+      question.roundPlaces !== undefined;
+
+    if (opSymbol === "/") {
+      const quotientMode =
+        question.answerSpec.type === "quotient" ||
+        Boolean(question.integerQuotient);
+      const divInfo = estimateDivisionSteps(av, bv, question, quotientMode);
+      const divisorDigits = bStr.length;
+      const prefixEm = Math.max(2.6, divisorDigits * 0.65 + 1.15);
+      const topMarginCells = 0.42;
+      const bottomMarginRows = divInfo.steps * 2 + 0.8;
+      const leftMarginCells = 0.7;
+      const rightExtraCols = Math.min(
+        3,
+        Math.max(divInfo.shiftRight, divInfo.decimalTailCols),
+      );
+      const rightMarginCells = 1.2 + rightExtraCols;
+      const totalRowsNeeded = Number(
+        (topMarginCells + 2 + bottomMarginRows).toFixed(2),
+      );
+      return {
+        isWritten: true,
+        operation: opSymbol,
+        cols,
+        divisorDigits,
+        divisorText: bStr,
+        hasDecimal,
+        decimalShiftNeeded: divInfo.shiftRight > 0,
+        multiplierDigits: 0,
+        divisionSteps: divInfo.steps,
+        leftOverflowCols: 0,
+        rightExtraCols,
+        prefixEm,
+        topMarginCells,
+        bottomMarginRows,
+        leftMarginCells,
+        rightMarginCells,
+        totalRowsNeeded,
+      };
+    }
+
+    const prefixEm = 1.3;
+    if (opSymbol === "*") {
+      const multiplierDigits = effectiveMultiplierDigits(bStr);
+      const prodCoeffLen = aDigits + bDigits;
+      const exactProdLen = stripPoint(resultStr).length;
+      const leftOverflowCols = Math.max(
+        0,
+        Math.min(3, Math.max(exactProdLen, prodCoeffLen - 1) - cols),
+      );
+      const partialRows = multiplierDigits >= 2 ? multiplierDigits + 1 : 1;
+      const topMarginCells = 0.88;
+      const bottomMarginRows = partialRows + (hasDecimal ? 0.95 : 0.8);
+      const leftMarginCells = 0.72 + Math.max(0, leftOverflowCols - 0.55);
+      const rightMarginCells = hasDecimal ? 1.45 : 1.25;
+      return {
+        isWritten: true,
+        operation: opSymbol,
+        cols,
+        divisorDigits: 0,
+        divisorText: "",
+        hasDecimal,
+        decimalShiftNeeded: false,
+        multiplierDigits,
+        divisionSteps: 0,
+        leftOverflowCols,
+        rightExtraCols: 0,
+        prefixEm,
+        topMarginCells,
+        bottomMarginRows,
+        leftMarginCells,
+        rightMarginCells,
+        totalRowsNeeded: Number(
+          (topMarginCells + 2 + bottomMarginRows).toFixed(2),
+        ),
+      };
+    }
+
+    const resultDigits = stripPoint(resultStr).length;
+    const leftOverflowCols = Math.max(0, Math.min(2, resultDigits - cols));
+    const topMarginCells = 0.92;
+    const bottomMarginRows = 1.85;
+    const leftMarginCells = 0.72 + Math.max(0, leftOverflowCols - 0.65);
+    const rightMarginCells = hasDecimal ? 1.3 : 1.15;
+    return {
+      isWritten: true,
+      operation: opSymbol,
+      cols,
+      divisorDigits: 0,
+      divisorText: "",
+      hasDecimal,
+      decimalShiftNeeded: false,
+      multiplierDigits: 0,
+      divisionSteps: 0,
+      leftOverflowCols,
+      rightExtraCols: 0,
+      prefixEm,
+      topMarginCells,
+      bottomMarginRows,
+      leftMarginCells,
+      rightMarginCells,
+      totalRowsNeeded: Number((topMarginCells + 2 + bottomMarginRows).toFixed(2)),
+    };
+  }
+
+  function clampScratchpadBox(
+    box,
+    viewportW,
+    viewportH,
+  ) {
+    const vw = Math.max(240, Math.round(finiteOr(viewportW, 1280)));
+    const vh = Math.max(200, Math.round(finiteOr(viewportH, 800)));
+    const margin = viewportMargin(vw);
+    const maxW = Math.max(220, vw - margin * 2);
+    const maxH = Math.max(180, vh - margin * 2);
+    const minW = Math.min(280, maxW);
+    const minH = Math.min(220, maxH);
+    const w = clamp(Math.round(box.w), minW, maxW);
+    const h = clamp(Math.round(box.h), minH, maxH);
+    const x = clamp(Math.round(box.x), margin, Math.max(margin, vw - w - margin));
+    const y = clamp(Math.round(box.y), margin, Math.max(margin, vh - h - margin));
+    return { x, y, w, h };
+  }
+
+  function computeExpandedRect(
+    viewportW,
+    viewportH,
+    anchor,
+  ) {
+    const vw = Math.max(240, Math.round(finiteOr(viewportW, 1280)));
+    const vh = Math.max(200, Math.round(finiteOr(viewportH, 800)));
+    const margin = viewportMargin(vw);
+    const targetW =
+      vw >= 760 ? Math.min(820, Math.round(vw * 0.72)) : vw - margin * 2;
+    const targetH =
+      vh >= 680 ? Math.min(640, Math.round(vh * 0.74)) : Math.round(vh * 0.68);
+    return clampScratchpadBox(
+      {
+        x: anchor ? anchor.x : margin,
+        y: anchor ? anchor.y : margin,
+        w: targetW,
+        h: targetH,
+      },
+      vw,
+      vh,
+    );
+  }
+
+  function estimateChromeHeight(boardW, vw) {
+    const headerH = vw >= 760 ? 47 : 45;
+    const borderH = 4;
+    if (boardW >= 540) return headerH + 49 + borderH;
+    if (boardW >= 340) return headerH + 87 + borderH;
+    return headerH + 124 + borderH;
+  }
+
+  function rowRatioForGeometry(geom) {
+    if (!geom.isWritten) return 1.15;
+    return geom.operation === "/" || geom.operation === "*" ? 1.13 : 1.16;
+  }
+
+  function measureStageForCell(
+    cellPx,
+    geom,
+  ) {
+    const safeCell = Math.max(24, Math.round(cellPx));
+    const rowPx = Math.round(safeCell * rowRatioForGeometry(geom));
+    const fontPx = Math.max(17, Math.round(safeCell * 0.65));
+    const hookWidthPx = Math.max(15, Math.round(safeCell * 0.54));
+    const isDiv = geom.operation === "/";
+    const prefixPaddingRightPx = isDiv
+      ? hookWidthPx + 2
+      : Math.max(5, Math.round(fontPx * 0.3));
+    const prefixPx = Math.ceil(geom.prefixEm * fontPx + prefixPaddingRightPx);
+
+    if (!geom.isWritten) {
+      return {
+        cellPx: safeCell,
+        rowPx,
+        fontPx,
+        hookWidthPx,
+        prefixPaddingRightPx,
+        prefixPx: 0,
+        padTopPx: Math.round(safeCell * 0.7),
+        padLeftPx: Math.round(safeCell * 0.7),
+        padRightPx: Math.round(safeCell * 0.7),
+        reqStageW: 240,
+        reqStageH: 180,
+      };
+    }
+
+    const padTopPx = Math.max(16, Math.round(rowPx * geom.topMarginCells));
+    const padLeftPx = Math.max(22, Math.round(safeCell * geom.leftMarginCells));
+    const padRightPx = Math.max(28, Math.round(safeCell * geom.rightMarginCells));
+    const boardBodyW = prefixPx + geom.cols * safeCell;
+    const boardBodyH = (2 + geom.bottomMarginRows) * rowPx;
+    return {
+      cellPx: safeCell,
+      rowPx,
+      fontPx,
+      hookWidthPx,
+      prefixPaddingRightPx,
+      prefixPx,
+      padTopPx,
+      padLeftPx,
+      padRightPx,
+      reqStageW: Math.ceil(padLeftPx + boardBodyW + padRightPx),
+      reqStageH: Math.ceil(padTopPx + boardBodyH),
+    };
+  }
+
+  function fitCellToStage(
+    desiredCell,
+    minCell,
+    geom,
+    stageW,
+    stageH,
+  ) {
+    const upper = Math.max(minCell, Math.round(desiredCell));
+    for (let c = upper; c >= minCell; c--) {
+      const m = measureStageForCell(c, geom);
+      if (m.reqStageW <= stageW && m.reqStageH <= stageH) {
+        return m;
+      }
+    }
+    return measureStageForCell(minCell, geom);
+  }
+
+  function overlapAreaRect(box, r) {
+    if (!r) return 0;
+    const xOverlap = Math.max(
+      0,
+      Math.min(box.x + box.w, r.right) - Math.max(box.x, r.left),
+    );
+    const yOverlap = Math.max(
+      0,
+      Math.min(box.y + box.h, r.bottom) - Math.max(box.y, r.top),
+    );
+    return xOverlap * yOverlap;
+  }
+
+  function verticalOverlaps(
+    y1,
+    y2,
+    r,
+  ) {
+    return Boolean(r && r.bottom > y1 && r.top < y2);
+  }
+
+  function availableRightLimit(
+    xStart,
+    yStart,
+    yEnd,
+    vw,
+    margin,
+    gap,
+    obstacles,
+  ) {
+    let limit = vw - margin;
+    for (const r of [obstacles.keypadRect, obstacles.submitRect]) {
+      if (r && verticalOverlaps(yStart, yEnd, r) && r.left > xStart + 180) {
+        limit = Math.min(limit, Math.round(r.left - gap));
+      }
+    }
+    return Math.max(xStart + 220, limit);
+  }
+
+  function defaultBlankBoardSize(
+    profileKind,
+    vw,
+    vh,
+    stepScale,
+  ) {
+    const margin = viewportMargin(vw);
+    const baseW =
+      profileKind === "chromebook-giga"
+        ? 560
+        : profileKind === "desktop"
+          ? 560
+          : profileKind === "tablet"
+            ? 460
+            : Math.min(358, vw - margin * 2);
+    const baseH =
+      profileKind === "chromebook-giga"
+        ? 400
+        : profileKind === "desktop"
+          ? 390
+          : profileKind === "tablet"
+            ? 360
+            : Math.min(280, Math.round(vh * 0.45));
+    return {
+      w: Math.round(baseW * stepScale),
+      h: Math.round(baseH * stepScale),
+    };
+  }
+
+  function buildWrittenCandidate(
+    slotX,
+    slotY,
+    safeMaxW,
+    safeMaxH,
+    vw,
+    vh,
+    desiredCell,
+    profile,
+    geom,
+    sizeStep,
+    obstacles,
+  ) {
+    const margin = viewportMargin(vw);
+    const allowExpandPastSafe = sizeStep > 0;
+    const maxBoardW = allowExpandPastSafe ? vw - margin * 2 : safeMaxW;
+    const maxBoardH = allowExpandPastSafe ? vh - margin * 2 : safeMaxH;
+
+    let chosenMetrics = measureStageForCell(desiredCell, geom);
+    let targetW = chosenMetrics.reqStageW + 4;
+    let targetH = chosenMetrics.reqStageH + estimateChromeHeight(targetW, vw);
+
+    const comfortMinW =
+      vw >= 760
+        ? Math.min(safeMaxW, profile.profileKind === "tablet" ? 420 : 540)
+        : Math.min(safeMaxW, vw - margin * 2);
+    if (targetW < comfortMinW) {
+      targetW = comfortMinW;
+      targetH = chosenMetrics.reqStageH + estimateChromeHeight(targetW, vw);
+    }
+
+    if (targetW > maxBoardW || targetH > maxBoardH) {
+      const availW = Math.max(220, maxBoardW);
+      const availH = Math.max(180, maxBoardH);
+      const estChrome = estimateChromeHeight(availW, vw);
+      chosenMetrics = fitCellToStage(
+        desiredCell,
+        profile.minCellPx,
+        geom,
+        availW - 4,
+        Math.max(110, availH - estChrome),
+      );
+      targetW = clamp(
+        Math.max(chosenMetrics.reqStageW + 4, Math.min(comfortMinW, availW)),
+        Math.min(280, availW),
+        availW,
+      );
+      const finalChrome = estimateChromeHeight(targetW, vw);
+      chosenMetrics = fitCellToStage(
+        chosenMetrics.cellPx,
+        profile.minCellPx,
+        geom,
+        targetW - 4,
+        Math.max(110, availH - finalChrome),
+      );
+      targetH = clamp(
+        chosenMetrics.reqStageH + finalChrome,
+        Math.min(220, availH),
+        availH,
+      );
+    } else {
+      const singleRowMinW = Math.min(safeMaxW, 540);
+      if (targetW < singleRowMinW && profile.profileKind !== "mobile") {
+        const altW = singleRowMinW;
+        const altH = chosenMetrics.reqStageH + estimateChromeHeight(altW, vw);
+        if (altH <= safeMaxH) {
+          targetW = altW;
+          targetH = altH;
+        }
+      }
+      if (
+        profile.profileKind === "chromebook-giga" &&
+        targetH < Math.min(safeMaxH, 430)
+      ) {
+        targetH = Math.min(safeMaxH, Math.max(targetH, 420));
+      }
+    }
+
+    const rect = clampScratchpadBox(
+      { x: slotX, y: slotY, w: targetW, h: targetH },
+      vw,
+      vh,
+    );
+    const ansOv = overlapAreaRect(rect, obstacles.answerRect);
+    const subOv = overlapAreaRect(rect, obstacles.submitRect);
+    const keyOv = overlapAreaRect(rect, obstacles.keypadRect);
+    const probOv = overlapAreaRect(rect, obstacles.problemRect);
+    const cellDeficit = Math.max(0, desiredCell - chosenMetrics.cellPx);
+    const comfortableRatio = chosenMetrics.cellPx / Math.max(1, desiredCell);
+    const deficitPenalty =
+      comfortableRatio >= 0.82 && chosenMetrics.cellPx >= 46
+        ? cellDeficit * 400
+        : cellDeficit * 6000;
+    const score =
+      ansOv * 100 +
+      subOv * 80 +
+      keyOv * 60 +
+      deficitPenalty +
+      probOv * 2 +
+      rect.y * 0.05;
+
+    return { rect, metrics: chosenMetrics, score };
+  }
+
+  function buildBlankCandidate(
+    slotX,
+    slotY,
+    safeMaxW,
+    safeMaxH,
+    vw,
+    vh,
+    targetW,
+    targetH,
+    metrics,
+    sizeStep,
+    obstacles,
+  ) {
+    const margin = viewportMargin(vw);
+    const maxW = sizeStep > 0 ? vw - margin * 2 : safeMaxW;
+    const maxH = sizeStep > 0 ? vh - margin * 2 : safeMaxH;
+    const rect = clampScratchpadBox(
+      {
+        x: slotX,
+        y: slotY,
+        w: Math.min(targetW, maxW),
+        h: Math.min(targetH, maxH),
+      },
+      vw,
+      vh,
+    );
+    const score =
+      overlapAreaRect(rect, obstacles.answerRect) * 100 +
+      overlapAreaRect(rect, obstacles.submitRect) * 80 +
+      overlapAreaRect(rect, obstacles.keypadRect) * 60 +
+      overlapAreaRect(rect, obstacles.problemRect) * 2 +
+      Math.max(0, targetW * targetH - rect.w * rect.h) * 0.5;
+    return { rect, metrics, score };
+  }
+
+  function collectSafeSlots(
+    vw,
+    vh,
+    obstacles,
+    profileKind,
+    isWritten,
+  ) {
+    const margin = viewportMargin(vw);
+    const gap = viewportGap(vw);
+    const slots = [];
+    const fullW = vw - margin * 2;
+    const fullH = vh - margin * 2;
+
+    const ansTop = obstacles.answerRect
+      ? Math.floor(obstacles.answerRect.top - gap)
+      : vh - margin;
+    const topMaxH =
+      ansTop - margin >= 200
+        ? profileKind === "mobile" && !isWritten
+          ? Math.min(ansTop - margin, Math.round(vh * 0.48))
+          : ansTop - margin
+        : fullH;
+    const topRight = availableRightLimit(
+      margin,
+      margin,
+      margin + topMaxH,
+      vw,
+      margin,
+      gap,
+      obstacles,
+    );
+    slots.push({
+      x: margin,
+      y: margin,
+      maxW: Math.max(220, topRight - margin),
+      maxH: Math.max(180, topMaxH),
+    });
+
+    if (obstacles.problemRect && vw >= 1400) {
+      const clearProblemW = Math.floor(obstacles.problemRect.left - gap - margin);
+      if (clearProblemW >= 420) {
+        slots.push({
+          x: margin,
+          y: margin,
+          maxW: Math.min(clearProblemW, Math.max(220, topRight - margin)),
+          maxH: Math.max(180, topMaxH),
+        });
+      }
+    }
+
+    if (obstacles.answerRect && vw >= 1400) {
+      const leftClearW = Math.floor(obstacles.answerRect.left - gap - margin);
+      if (leftClearW >= 360) {
+        slots.push({
+          x: margin,
+          y: margin,
+          maxW: leftClearW,
+          maxH: fullH,
+        });
+      }
+    }
+
+    if (obstacles.answerRect) {
+      const belowY = Math.ceil(obstacles.answerRect.bottom + gap);
+      const belowH = vh - margin - belowY;
+      if (belowH >= 240) {
+        const xs = [margin];
+        const alignedX = Math.max(
+          margin,
+          Math.round(obstacles.answerRect.left - 40),
+        );
+        if (alignedX > margin + 20) xs.push(alignedX);
+        for (const sx of xs) {
+          const rightLim = availableRightLimit(
+            sx,
+            belowY,
+            vh - margin,
+            vw,
+            margin,
+            gap,
+            obstacles,
+          );
+          if (rightLim - sx >= 280) {
+            slots.push({
+              x: sx,
+              y: belowY,
+              maxW: rightLim - sx,
+              maxH: belowH,
+            });
+          }
+        }
+      }
+    }
+
+    if (profileKind !== "mobile" && topMaxH >= 240) {
+      const rightX = Math.max(margin, vw - margin - Math.min(540, fullW));
+      const rightLim = availableRightLimit(
+        rightX,
+        margin,
+        margin + topMaxH,
+        vw,
+        margin,
+        gap,
+        obstacles,
+      );
+      if (rightLim - rightX >= 280) {
+        slots.push({
+          x: rightX,
+          y: margin,
+          maxW: rightLim - rightX,
+          maxH: topMaxH,
+        });
+      }
+    }
+
+    return slots;
+  }
+
+  function selectAutoCandidate(
+    vw,
+    vh,
+    targetCell,
+    stepScale,
+    sizeStep,
+    profile,
+    geom,
+    obstacles,
+  ) {
+    const slots = collectSafeSlots(
+      vw,
+      vh,
+      obstacles,
+      profile.profileKind,
+      geom.isWritten,
+    );
+    const blankSize = defaultBlankBoardSize(
+      profile.profileKind,
+      vw,
+      vh,
+      stepScale,
+    );
+    const blankMetrics = measureStageForCell(targetCell, geom);
+    let best = null;
+    for (const slot of slots) {
+      const candidate = geom.isWritten
+        ? buildWrittenCandidate(
+            slot.x,
+            slot.y,
+            slot.maxW,
+            slot.maxH,
+            vw,
+            vh,
+            targetCell,
+            profile,
+            geom,
+            sizeStep,
+            obstacles,
+          )
+        : buildBlankCandidate(
+            slot.x,
+            slot.y,
+            slot.maxW,
+            slot.maxH,
+            vw,
+            vh,
+            blankSize.w,
+            blankSize.h,
+            blankMetrics,
+            sizeStep,
+            obstacles,
+          );
+      if (!best || candidate.score < best.score) {
+        best = candidate;
+      }
+    }
+    if (best) {
+      return { rect: best.rect, metrics: best.metrics };
+    }
+    return {
+      rect: clampScratchpadBox(
+        { x: 12, y: 12, w: blankSize.w, h: blankSize.h },
+        vw,
+        vh,
+      ),
+      metrics: blankMetrics,
+    };
+  }
+
+  function stepTargetCell(
+    baseCell,
+    sizeStep,
+    minCell,
+    maxCell,
+  ) {
+    if (sizeStep === 0) return clamp(baseCell, minCell, maxCell);
+    const scaled = Math.round(baseCell * STEP_SCALES[sizeStep]);
+    if (sizeStep < 0) {
+      const cap = sizeStep === -1 ? baseCell - 2 : baseCell - 5;
+      return clamp(Math.min(scaled, cap), minCell, maxCell);
+    }
+    const floor = sizeStep === 1 ? baseCell + 2 : baseCell + 5;
+    return clamp(Math.max(scaled, floor), minCell, maxCell);
+  }
+
+  function computeScratchpadLayout(
+    input,
+  ) {
+    const vw = Math.max(240, Math.round(finiteOr(input.display.viewportW, 1280)));
+    const vh = Math.max(200, Math.round(finiteOr(input.display.viewportH, 800)));
+    const sizeStep = normalizeSizeStep(input.sizeStep);
+    const stepScale = STEP_SCALES[sizeStep];
+    const profile = classifyDisplayProfile(input.display, input.grade);
+    const geom = analyzeWrittenGeometry(input.question);
+
+    let chosenRect;
+    let chosenMetrics;
+
+    if (input.expanded || (input.userPositioned && input.currentRect)) {
+      const fixedBox = input.expanded
+        ? computeExpandedRect(vw, vh, input.currentRect)
+        : clampScratchpadBox(
+            input.currentRect ?? { x: 12, y: 12, w: 512, h: 388 },
+            vw,
+            vh,
+          );
+      chosenRect = fixedBox;
+      const chromeH = estimateChromeHeight(fixedBox.w, vw);
+      const stageW = Math.max(180, fixedBox.w - 4);
+      const stageH = Math.max(110, fixedBox.h - chromeH);
+      const step0Metrics = geom.isWritten
+        ? fitCellToStage(
+            profile.baseCellPx,
+            profile.minCellPx,
+            geom,
+            stageW,
+            stageH,
+          )
+        : measureStageForCell(profile.baseCellPx, geom);
+      const steppedCell = stepTargetCell(
+        step0Metrics.cellPx,
+        sizeStep,
+        profile.minCellPx,
+        profile.maxCellPx,
+      );
+      chosenMetrics = geom.isWritten
+        ? fitCellToStage(steppedCell, profile.minCellPx, geom, stageW, stageH)
+        : measureStageForCell(steppedCell, geom);
+    } else {
+      const baseAuto = selectAutoCandidate(
+        vw,
+        vh,
+        clamp(profile.baseCellPx, profile.minCellPx, profile.maxCellPx),
+        1,
+        0,
+        profile,
+        geom,
+        input.obstacles,
+      );
+      if (sizeStep === 0) {
+        chosenRect = baseAuto.rect;
+        chosenMetrics = baseAuto.metrics;
+      } else {
+        const steppedCell = stepTargetCell(
+          baseAuto.metrics.cellPx,
+          sizeStep,
+          profile.minCellPx,
+          profile.maxCellPx,
+        );
+        const stepped = selectAutoCandidate(
+          vw,
+          vh,
+          steppedCell,
+          stepScale,
+          sizeStep,
+          profile,
+          geom,
+          input.obstacles,
+        );
+        chosenRect = stepped.rect;
+        chosenMetrics = stepped.metrics;
+      }
+    }
+
+    const cellPx = chosenMetrics.cellPx;
+    const penWidthPx = Number(clamp(cellPx * 0.068, 2.5, 5.5).toFixed(1));
+    const eraserWidthPx = Math.round(clamp(cellPx * 0.48, 16, 36));
+    const dotPitchPx = Math.max(14, Math.round(cellPx / 2));
+    const effectiveScale = Number((cellPx / BASELINE_CELL_PX).toFixed(3));
+
+    return {
+      rect: chosenRect,
+      cellPx,
+      rowPx: chosenMetrics.rowPx,
+      fontPx: chosenMetrics.fontPx,
+      hookWidthPx: chosenMetrics.hookWidthPx,
+      prefixPaddingRightPx: chosenMetrics.prefixPaddingRightPx,
+      padTopPx: chosenMetrics.padTopPx,
+      padLeftPx: chosenMetrics.padLeftPx,
+      padRightPx: chosenMetrics.padRightPx,
+      penWidthPx,
+      eraserWidthPx,
+      dotPitchPx,
+      profileKind: profile.profileKind,
+      effectiveScale,
+      stepScale,
+      sizeStep,
+      cols: geom.cols,
+      totalRowsNeeded: geom.totalRowsNeeded,
+      isWritten: geom.isWritten,
+      geometry: geom,
+    };
+  }
   /* Non-modal floating scratchpad whiteboard and written arithmetic freeboard for #kazohe-app. */
 
 
@@ -10687,10 +11747,12 @@ return { KZLanguage, KZWritten, KZ, KZTeaching };
 
 
 
-  const PEN_WIDTH = 3;
-  const ERASER_WIDTH = 20;
+  const DEFAULT_PEN_WIDTH = 3;
+  const DEFAULT_ERASER_WIDTH = 20;
   const MAX_UNDO = 60;
   const RESIZE_STEP = 24;
+  const MIN_SIZE_STEP = -2;
+  const MAX_SIZE_STEP = 2;
 
   const COLOR_SPECS = [
     { id: "black", label: "黒", ariaLabel: "ペンの色：黒", hex: "#1e293b" },
@@ -10702,6 +11764,10 @@ return { KZLanguage, KZWritten, KZ, KZTeaching };
     "M3 17l3.2-.8L15.6 6.8a1.6 1.6 0 0 0 0-2.3l-.1-.1a1.6 1.6 0 0 0-2.3 0L3.8 13.8 3 17z M11.5 6l2.5 2.5";
   const ERASER_ICON_PATH =
     "M3 16h14 M6 14l7.5-7.5a1.8 1.8 0 0 1 2.5 0l1.5 1.5a1.8 1.8 0 0 1 0 2.5L11.5 16H7.5L5.5 14z M10 10l3.5 3.5";
+  const ZOOM_OUT_ICON_PATH =
+    "M8 2.5a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11z M12 12L17.5 17.5 M5.2 8H10.8";
+  const ZOOM_IN_ICON_PATH =
+    "M8 2.5a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11z M12 12L17.5 17.5 M5.2 8H10.8 M8 5.2V10.8";
 
   function makeSvgIcon(pathD) {
     const svgNs = "http://www.w3.org/2000/svg";
@@ -10726,22 +11792,6 @@ return { KZLanguage, KZWritten, KZ, KZTeaching };
     return Math.max(min, Math.min(value, max));
   }
 
-  function overlapArea(
-    a,
-    b,
-  ) {
-    if (!b) return 0;
-    const xOverlap = Math.max(
-      0,
-      Math.min(a.right, b.right) - Math.max(a.left, b.left),
-    );
-    const yOverlap = Math.max(
-      0,
-      Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top),
-    );
-    return xOverlap * yOverlap;
-  }
-
   function viewportBounds() {
     const vp = window.visualViewport;
     const vw = Math.max(240, Math.round(vp?.width || window.innerWidth));
@@ -10750,25 +11800,69 @@ return { KZLanguage, KZWritten, KZ, KZTeaching };
     return { vw, vh, margin };
   }
 
+  function readDisplayProfile() {
+    const { vw, vh } = viewportBounds();
+    return {
+      viewportW: vw,
+      viewportH: vh,
+      screenW: Math.max(vw, Math.round(window.screen?.width || vw)),
+      screenH: Math.max(vh, Math.round(window.screen?.height || vh)),
+      dpr: Math.max(0.5, window.devicePixelRatio || 1),
+      coarsePointer:
+        typeof window.matchMedia === "function"
+          ? window.matchMedia("(pointer: coarse)").matches
+          : false,
+      maxTouchPoints: window.navigator?.maxTouchPoints ?? 0,
+    };
+  }
+
+  function toScreenRect(node) {
+    if (!node) return null;
+    const r = node.getBoundingClientRect();
+    if (r.width <= 0 && r.height <= 0) return null;
+    return {
+      left: r.left,
+      top: r.top,
+      right: r.right,
+      bottom: r.bottom,
+    };
+  }
+
   function clampBox(box) {
-    const { vw, vh, margin } = viewportBounds();
-    const maxW = Math.max(220, vw - margin * 2);
-    const maxH = Math.max(180, vh - margin * 2);
-    const minW = Math.min(280, maxW);
-    const minH = Math.min(220, maxH);
-    const w = clampValue(Math.round(box.w), minW, maxW);
-    const h = clampValue(Math.round(box.h), minH, maxH);
-    const x = clampValue(
-      Math.round(box.x),
-      margin,
-      Math.max(margin, vw - w - margin),
-    );
-    const y = clampValue(
-      Math.round(box.y),
-      margin,
-      Math.max(margin, vh - h - margin),
-    );
-    return { x, y, w, h };
+    const { vw, vh } = viewportBounds();
+    return clampScratchpadBox(box, vw, vh);
+  }
+
+  function transformStrokeList(
+    list,
+    fromPlan,
+    toPlan,
+  ) {
+    if (
+      fromPlan.padLeftPx === toPlan.padLeftPx &&
+      fromPlan.padTopPx === toPlan.padTopPx &&
+      fromPlan.cellPx === toPlan.cellPx &&
+      fromPlan.rowPx === toPlan.rowPx
+    ) {
+      return list.map((s) => ({
+        tool: s.tool,
+        color: s.color,
+        width: s.width,
+        points: s.points.map((p) => ({ x: p.x, y: p.y })),
+      }));
+    }
+    const scaleX = toPlan.cellPx / Math.max(1, fromPlan.cellPx);
+    const scaleY = toPlan.rowPx / Math.max(1, fromPlan.rowPx);
+    const widthScale = (scaleX + scaleY) / 2;
+    return list.map((s) => ({
+      tool: s.tool,
+      color: s.color,
+      width: Math.max(1, s.width * widthScale),
+      points: s.points.map((p) => ({
+        x: toPlan.padLeftPx + (p.x - fromPlan.padLeftPx) * scaleX,
+        y: toPlan.padTopPx + (p.y - fromPlan.padTopPx) * scaleY,
+      })),
+    }));
   }
 
   function colorHex(id) {
@@ -10816,7 +11910,9 @@ return { KZLanguage, KZWritten, KZ, KZTeaching };
     let temporarilyHidden = false;
     let expanded = false;
     let hasPlaced = false;
-    let userPositioned = false;
+    let userMoved = false;
+    let userResized = false;
+    let sizeStep = 0;
     let tool = "pen";
     let penColor = "black";
     let strokes = [];
@@ -10826,6 +11922,7 @@ return { KZLanguage, KZWritten, KZ, KZTeaching };
     let currentQuestion = null;
     let renderedQuestionId = null;
     let renderedGrade = -1;
+    let currentPlan = null;
     let rect = { x: 16, y: 16, w: 460, h: 380 };
     let savedNormalRect = null;
 
@@ -10844,6 +11941,10 @@ return { KZLanguage, KZWritten, KZ, KZTeaching };
     let eraserLabelEl = null;
     let undoBtn = null;
     let clearBtn = null;
+    let sizeGroupEl = null;
+    let sizeDownBtn = null;
+    let sizeAutoBtn = null;
+    let sizeUpBtn = null;
     let stageEl = null;
     let bgEl = null;
     let canvasEl = null;
@@ -10864,69 +11965,88 @@ return { KZLanguage, KZWritten, KZ, KZTeaching };
       }
     }
 
-    function computeDefaultRect(q) {
-      const { vw, vh, margin } = viewportBounds();
-      const isWritten = Boolean(q?.written);
-      const w =
-        vw >= 900
-          ? Math.min(512, vw - margin * 2)
-          : vw >= 640
-            ? Math.min(448, vw - margin * 2)
-            : Math.min(358, vw - margin * 2);
-      const h =
-        vw >= 900
-          ? Math.min(isWritten ? 388 : 326, vh - margin * 2)
-          : vw >= 640
-            ? Math.min(isWritten ? 376 : 326, Math.round(vh * 0.44))
-            : Math.min(isWritten ? 316 : 264, Math.round(vh * 0.48));
+    function isUserPositioned() {
+      return userMoved || userResized;
+    }
 
-      const answerRect =
-        app.querySelector('[data-testid="answer"]')?.getBoundingClientRect() ??
-        null;
-      const submitRect =
-        app.querySelector('[data-testid="submit"]')?.getBoundingClientRect() ??
-        null;
-      const problemRect =
-        (
+    function readObstacles() {
+      return {
+        answerRect: toScreenRect(app.querySelector('[data-testid="answer"]')),
+        submitRect: toScreenRect(app.querySelector('[data-testid="submit"]')),
+        problemRect: toScreenRect(
           app.querySelector('[data-testid="problem"] > .math-text') ||
-          app.querySelector('[data-testid="problem"]')
-        )?.getBoundingClientRect() ?? null;
-      const keypadRect =
-        app.querySelector(".keypad-panel")?.getBoundingClientRect() ?? null;
+            app.querySelector('[data-testid="problem"]'),
+        ),
+        keypadRect: toScreenRect(app.querySelector(".keypad-panel")),
+      };
+    }
 
-      const rawCandidates = [
-        [
-          answerRect ? Math.max(margin, answerRect.left - 40) : margin,
-          answerRect ? answerRect.bottom + 12 : vh - h - margin,
-        ],
-        [margin, margin],
-        [margin, answerRect ? answerRect.top - h - 12 : margin],
-        [margin, vh - h - margin],
-        [vw - w - margin, vh - h - margin],
-        [vw - w - margin, margin],
-      ];
+    function buildLayout(
+      forExpanded,
+      fixedUserRect,
+      targetRect,
+      step = sizeStep,
+    ) {
+      return computeScratchpadLayout({
+        display: readDisplayProfile(),
+        question: currentQuestion,
+        grade: uiGrade(),
+        sizeStep: step,
+        expanded: forExpanded,
+        userPositioned: fixedUserRect,
+        currentRect: targetRect ? { ...targetRect } : null,
+        obstacles: readObstacles(),
+      });
+    }
 
-      let best = clampBox({ x: margin, y: margin, w, h });
-      let bestScore = Number.POSITIVE_INFINITY;
-      for (const [cx, cy] of rawCandidates) {
-        const candidate = clampBox({ x: cx, y: cy, w, h });
-        const box = {
-          left: candidate.x,
-          top: candidate.y,
-          right: candidate.x + candidate.w,
-          bottom: candidate.y + candidate.h,
-        };
-        const score =
-          overlapArea(box, answerRect) * 10 +
-          overlapArea(box, submitRect) * 5 +
-          overlapArea(box, problemRect) * 2 +
-          overlapArea(box, keypadRect);
-        if (score < bestScore) {
-          bestScore = score;
-          best = candidate;
-        }
+    function applyLayoutCssVars(plan) {
+      if (!panelEl) return;
+      panelEl.style.setProperty("--sp-cell", `${plan.cellPx}px`);
+      panelEl.style.setProperty("--sp-row", `${plan.rowPx}px`);
+      panelEl.style.setProperty("--sp-font", `${plan.fontPx}px`);
+      panelEl.style.setProperty("--sp-pad-top", `${plan.padTopPx}px`);
+      panelEl.style.setProperty("--sp-pad-left", `${plan.padLeftPx}px`);
+      panelEl.style.setProperty("--sp-hook-w", `${plan.hookWidthPx}px`);
+      panelEl.style.setProperty(
+        "--sp-hook-pad",
+        `${plan.prefixPaddingRightPx}px`,
+      );
+      panelEl.style.setProperty("--sp-dot", `${plan.dotPitchPx}px`);
+    }
+
+    function minRequiredBoxForPlan(plan) {
+      if (!plan.isWritten) return { w: 280, h: 220 };
+      const prefixPx = Math.ceil(
+        plan.geometry.prefixEm * plan.fontPx + plan.prefixPaddingRightPx,
+      );
+      const stageW =
+        plan.padLeftPx + prefixPx + plan.cols * plan.cellPx + plan.padRightPx;
+      const stageH =
+        plan.padTopPx + (2 + plan.geometry.bottomMarginRows) * plan.rowPx;
+      const chromeH =
+        panelEl?.isConnected && headerEl && toolbarEl
+          ? headerEl.offsetHeight + toolbarEl.offsetHeight + 4
+          : rect.w >= 540
+            ? 100
+            : rect.w >= 340
+              ? 138
+              : 175;
+      return { w: Math.ceil(stageW + 4), h: Math.ceil(stageH + chromeH) };
+    }
+
+    function rescaleDrawingsForPlan(
+      prevPlan,
+      nextPlan,
+    ) {
+      if (!prevPlan) return;
+      if (strokes.length) {
+        strokes = transformStrokeList(strokes, prevPlan, nextPlan);
       }
-      return best;
+      if (undoStack.length) {
+        undoStack = undoStack.map((snap) =>
+          transformStrokeList(snap, prevPlan, nextPlan),
+        );
+      }
     }
 
     function applyBoxStyles() {
@@ -10985,6 +12105,7 @@ return { KZLanguage, KZWritten, KZ, KZTeaching };
     function updateControls() {
       const grade = uiGrade();
       const r = value => KZUI.readable(value, grade);
+      const isWritten = Boolean(currentQuestion?.written);
 
       if (penBtn) {
         penBtn.setAttribute("aria-pressed", String(tool === "pen"));
@@ -11007,6 +12128,21 @@ return { KZLanguage, KZWritten, KZ, KZTeaching };
       if (clearBtn) {
         clearBtn.disabled = strokes.length === 0;
       }
+      if (sizeGroupEl) {
+        sizeGroupEl.hidden = !isWritten;
+      }
+      if (sizeDownBtn) {
+        sizeDownBtn.disabled = !isWritten || sizeStep <= MIN_SIZE_STEP;
+        sizeDownBtn.classList.toggle("is-active", isWritten && sizeStep < 0);
+      }
+      if (sizeAutoBtn) {
+        sizeAutoBtn.disabled = !isWritten || sizeStep === 0;
+        sizeAutoBtn.classList.toggle("is-active", isWritten && sizeStep === 0);
+      }
+      if (sizeUpBtn) {
+        sizeUpBtn.disabled = !isWritten || sizeStep >= MAX_SIZE_STEP;
+        sizeUpBtn.classList.toggle("is-active", isWritten && sizeStep > 0);
+      }
       if (expandBtn) {
         expandBtn.setAttribute("aria-pressed", String(expanded));
         expandBtn.textContent = r(expanded ? "ふつう" : "広く");
@@ -11022,9 +12158,10 @@ return { KZLanguage, KZWritten, KZ, KZTeaching };
       if (panelEl) {
         panelEl.setAttribute(
           "data-scratchpad-mode",
-          currentQuestion?.written ? "written" : "blank",
+          isWritten ? "written" : "blank",
         );
         panelEl.setAttribute("data-scratchpad-expanded", String(expanded));
+        panelEl.setAttribute("data-scratchpad-size-step", String(sizeStep));
       }
       if (canvasEl) {
         canvasEl.classList.toggle("is-eraser", tool === "eraser");
@@ -11062,6 +12199,25 @@ return { KZLanguage, KZWritten, KZ, KZTeaching };
       if (clearBtn) {
         clearBtn.textContent = r("ぜんぶ消す");
         clearBtn.setAttribute("aria-label", r("ぜんぶ消す"));
+      }
+      if (sizeGroupEl) {
+        sizeGroupEl.setAttribute("aria-label", r("筆算の大きさ"));
+      }
+      if (sizeDownBtn) {
+        const downLabel = r("筆算を小さくする");
+        sizeDownBtn.setAttribute("aria-label", downLabel);
+        sizeDownBtn.setAttribute("title", downLabel);
+      }
+      if (sizeAutoBtn) {
+        const autoLabel = r("筆算を自動の大きさに戻す");
+        sizeAutoBtn.textContent = r("自動");
+        sizeAutoBtn.setAttribute("aria-label", autoLabel);
+        sizeAutoBtn.setAttribute("title", autoLabel);
+      }
+      if (sizeUpBtn) {
+        const upLabel = r("筆算を大きくする");
+        sizeUpBtn.setAttribute("aria-label", upLabel);
+        sizeUpBtn.setAttribute("title", upLabel);
       }
       if (canvasEl) {
         canvasEl.setAttribute("aria-label", r("計算ゾーンの手書きスペース"));
@@ -11131,26 +12287,92 @@ return { KZLanguage, KZWritten, KZ, KZTeaching };
       activeStroke = null;
     }
 
+    function applySizeStep(nextStepRaw, announcement) {
+      if (!currentQuestion?.written) return;
+      const nextStep = normalizeSizeStep(nextStepRaw);
+      if (nextStep === sizeStep) return;
+      const prevStep = sizeStep;
+      const prevPlan = currentPlan;
+      sizeStep = nextStep;
+
+      const { vw, vh } = viewportBounds();
+      let nextPlan;
+      if (!userResized && !expanded) {
+        nextPlan = buildLayout(false, false, null, sizeStep);
+        if (userMoved) {
+          rect = clampScratchpadBox(
+            { x: rect.x, y: rect.y, w: nextPlan.rect.w, h: nextPlan.rect.h },
+            vw,
+            vh,
+          );
+          if (rect.w < nextPlan.rect.w || rect.h < nextPlan.rect.h) {
+            nextPlan = buildLayout(false, true, rect, sizeStep);
+          }
+        } else {
+          rect = nextPlan.rect;
+        }
+      } else {
+        nextPlan = buildLayout(expanded, true, rect, sizeStep);
+        if (
+          nextStep > prevStep &&
+          prevPlan &&
+          nextPlan.cellPx <= prevPlan.cellPx
+        ) {
+          const freePlan = buildLayout(false, false, null, sizeStep);
+          if (freePlan.cellPx > prevPlan.cellPx) {
+            expanded = false;
+            rect = clampScratchpadBox(
+              {
+                x: rect.x,
+                y: rect.y,
+                w: Math.max(rect.w, freePlan.rect.w),
+                h: Math.max(rect.h, freePlan.rect.h),
+              },
+              vw,
+              vh,
+            );
+            nextPlan = buildLayout(false, true, rect, sizeStep);
+          }
+        }
+      }
+
+      rescaleDrawingsForPlan(prevPlan, nextPlan);
+      currentPlan = nextPlan;
+      applyLayoutCssVars(nextPlan);
+      applyBoxStyles();
+      syncCanvasSize();
+      redraw();
+      updateControls();
+      scheduleCanvasSync();
+      announce(announcement);
+    }
+
+    function stepWrittenSize(delta) {
+      applySizeStep(
+        sizeStep + delta,
+        delta > 0 ? "筆算を大きくしました。" : "筆算を小さくしました。",
+      );
+    }
+
+    function resetWrittenSize() {
+      applySizeStep(0, "筆算を自動の大きさに戻しました。");
+    }
+
     function toggleExpand() {
-      const { vw, vh, margin } = viewportBounds();
+      const { vw, vh } = viewportBounds();
       if (!expanded) {
         savedNormalRect = { ...rect };
         expanded = true;
-        const targetW =
-          vw >= 760 ? Math.min(820, Math.round(vw * 0.72)) : vw - margin * 2;
-        const targetH =
-          vh >= 680 ? Math.min(620, Math.round(vh * 0.7)) : Math.round(vh * 0.64);
-        rect = clampBox({
-          x: rect.x,
-          y: rect.y,
-          w: targetW,
-          h: targetH,
-        });
+        rect = computeExpandedRect(vw, vh, rect);
       } else {
         expanded = false;
-        rect = clampBox(savedNormalRect ?? computeDefaultRect(currentQuestion));
+        rect = clampBox(
+          savedNormalRect ??
+            currentPlan?.rect ??
+            buildLayout(false, false, null, sizeStep).rect,
+        );
       }
-      userPositioned = true;
+      userResized = true;
       applyBoxStyles();
       syncCanvasSize();
       redraw();
@@ -11183,7 +12405,10 @@ return { KZLanguage, KZWritten, KZ, KZTeaching };
       const stroke = {
         tool,
         color: tool === "eraser" ? "#000000" : colorHex(penColor),
-        width: tool === "eraser" ? ERASER_WIDTH : PEN_WIDTH,
+        width:
+          tool === "eraser"
+            ? (currentPlan?.eraserWidthPx ?? DEFAULT_ERASER_WIDTH)
+            : (currentPlan?.penWidthPx ?? DEFAULT_PEN_WIDTH),
         points: [point],
       };
       activeStroke = stroke;
@@ -11287,7 +12512,7 @@ return { KZLanguage, KZWritten, KZ, KZTeaching };
           w: rect.w,
           h: rect.h,
         });
-        userPositioned = true;
+        userMoved = true;
         applyBoxStyles();
         return;
       }
@@ -11314,7 +12539,7 @@ return { KZLanguage, KZWritten, KZ, KZTeaching };
             expanded = false;
             updateControls();
           }
-          userPositioned = true;
+          userResized = true;
           applyBoxStyles();
           syncCanvasSize();
           redraw();
@@ -11383,7 +12608,7 @@ return { KZLanguage, KZWritten, KZ, KZTeaching };
         h: clampValue(rect.h + deltaY, minH, maxH),
       };
       expanded = false;
-      userPositioned = true;
+      userResized = true;
       applyBoxStyles();
       syncCanvasSize();
       redraw();
@@ -11534,6 +12759,47 @@ return { KZLanguage, KZWritten, KZ, KZTeaching };
         disabled: true,
       });
 
+      sizeDownBtn = el(
+        "button",
+        {
+          type: "button",
+          class: "scratchpad-size-btn",
+          "data-testid": "scratchpad-size-down",
+          "aria-label": "筆算を小さくする",
+          title: "筆算を小さくする",
+          onClick: () => stepWrittenSize(-1),
+        },
+        [makeSvgIcon(ZOOM_OUT_ICON_PATH)],
+      );
+      sizeAutoBtn = button("自動", resetWrittenSize, {
+        class: "scratchpad-size-btn",
+        "data-testid": "scratchpad-size-auto",
+        "aria-label": "筆算を自動の大きさに戻す",
+        title: "筆算を自動の大きさに戻す",
+      });
+      sizeUpBtn = el(
+        "button",
+        {
+          type: "button",
+          class: "scratchpad-size-btn",
+          "data-testid": "scratchpad-size-up",
+          "aria-label": "筆算を大きくする",
+          title: "筆算を大きくする",
+          onClick: () => stepWrittenSize(1),
+        },
+        [makeSvgIcon(ZOOM_IN_ICON_PATH)],
+      );
+      sizeGroupEl = el(
+        "div",
+        {
+          class: "scratchpad-size-group",
+          role: "group",
+          "data-testid": "scratchpad-size-group",
+          "aria-label": "筆算の大きさ",
+        },
+        [sizeDownBtn, sizeAutoBtn, sizeUpBtn],
+      );
+
       toolbarEl = el(
         "div",
         {
@@ -11541,7 +12807,7 @@ return { KZLanguage, KZWritten, KZ, KZTeaching };
           role: "toolbar",
           "aria-label": "計算ゾーンのどうぐ",
         },
-        [penBtn, colorsGroupEl, eraserBtn, undoBtn, clearBtn],
+        [penBtn, colorsGroupEl, eraserBtn, undoBtn, clearBtn, sizeGroupEl],
       );
 
       bgEl = el("div", {
@@ -11585,6 +12851,7 @@ return { KZLanguage, KZWritten, KZ, KZTeaching };
           "data-testid": "scratchpad",
           "data-scratchpad-mode": "blank",
           "data-scratchpad-expanded": "false",
+          "data-scratchpad-size-step": "0",
         },
         [headerEl, toolbarEl, stageEl],
       );
@@ -11603,23 +12870,58 @@ return { KZLanguage, KZWritten, KZ, KZTeaching };
       }
       ensurePanel();
       if (!panelEl) return;
-      if (!hasPlaced) {
-        rect = computeDefaultRect(currentQuestion);
-        hasPlaced = true;
-      }
       const grade = uiGrade();
       const gradeChanged = renderedGrade !== grade;
+      const qid = currentQuestion.questionId ?? null;
+      const needsBg =
+        gradeChanged ||
+        renderedQuestionId !== qid ||
+        (!bgEl?.childElementCount && Boolean(currentQuestion.written));
+
+      if (!hasPlaced || !currentPlan) {
+        const plan = buildLayout(
+          expanded,
+          isUserPositioned(),
+          isUserPositioned() ? rect : null,
+          sizeStep,
+        );
+        currentPlan = plan;
+        rect = plan.rect;
+        hasPlaced = true;
+      } else if (needsBg) {
+        const userLocked = expanded || isUserPositioned();
+        let plan = buildLayout(
+          expanded,
+          userLocked,
+          userLocked ? rect : null,
+          sizeStep,
+        );
+        if (userLocked && !expanded) {
+          const req = minRequiredBoxForPlan(plan);
+          if (rect.w < req.w || rect.h < req.h) {
+            rect = clampBox({
+              x: rect.x,
+              y: rect.y,
+              w: Math.max(rect.w, req.w),
+              h: Math.max(rect.h, req.h),
+            });
+            plan = buildLayout(false, true, rect, sizeStep);
+          }
+        } else if (!userLocked) {
+          rect = plan.rect;
+        }
+        currentPlan = plan;
+      }
+
+      if (currentPlan) {
+        applyLayoutCssVars(currentPlan);
+      }
       if (gradeChanged) {
         refreshLabels();
       } else {
         updateControls();
       }
-      const qid = currentQuestion.questionId ?? null;
-      if (
-        gradeChanged ||
-        renderedQuestionId !== qid ||
-        (!bgEl?.childElementCount && Boolean(currentQuestion.written))
-      ) {
+      if (needsBg) {
         renderBackground();
       }
       applyBoxStyles();
@@ -11658,8 +12960,11 @@ return { KZLanguage, KZWritten, KZ, KZTeaching };
           temporarilyHidden = false;
           expanded = false;
           hasPlaced = false;
-          userPositioned = false;
+          userMoved = false;
+          userResized = false;
+          sizeStep = 0;
           savedNormalRect = null;
+          currentPlan = null;
           currentRunId = null;
           currentQuestionId = null;
           currentQuestion = null;
@@ -11678,8 +12983,11 @@ return { KZLanguage, KZWritten, KZ, KZTeaching };
           open = false;
           expanded = false;
           hasPlaced = false;
-          userPositioned = false;
+          userMoved = false;
+          userResized = false;
+          sizeStep = 0;
           savedNormalRect = null;
+          currentPlan = null;
           resetDrawingState();
         }
 
@@ -11689,6 +12997,9 @@ return { KZLanguage, KZWritten, KZ, KZTeaching };
           currentQuestionId = qid;
           renderedQuestionId = null;
           resetDrawingState();
+          if (!expanded && !isUserPositioned()) {
+            hasPlaced = false;
+          }
         }
 
         const paused = run.pauseReasons.includes("manual");
@@ -11697,9 +13008,6 @@ return { KZLanguage, KZWritten, KZ, KZTeaching };
         temporarilyHidden = paused || support;
 
         if (open && !temporarilyHidden) {
-          if (questionChanged && panelEl) {
-            renderBackground();
-          }
           mountIfVisible();
         } else {
           root.replaceChildren();
@@ -11708,19 +13016,18 @@ return { KZLanguage, KZWritten, KZ, KZTeaching };
       },
       reposition: () => {
         if (!open || temporarilyHidden || !panelEl?.isConnected) return;
+        const { vw, vh } = viewportBounds();
         if (expanded) {
-          const { vw, vh, margin } = viewportBounds();
-          rect = clampBox({
-            x: rect.x,
-            y: rect.y,
-            w: vw >= 760 ? Math.min(820, Math.round(vw * 0.72)) : vw - margin * 2,
-            h:
-              vh >= 680
-                ? Math.min(620, Math.round(vh * 0.7))
-                : Math.round(vh * 0.64),
-          });
-        } else if (!userPositioned) {
-          rect = computeDefaultRect(currentQuestion);
+          rect = computeExpandedRect(vw, vh, rect);
+        } else if (!isUserPositioned()) {
+          const prevPlan = currentPlan;
+          const nextPlan = buildLayout(false, false, null, sizeStep);
+          rect = nextPlan.rect;
+          if (prevPlan && (strokes.length || undoStack.length)) {
+            rescaleDrawingsForPlan(prevPlan, nextPlan);
+          }
+          currentPlan = nextPlan;
+          applyLayoutCssVars(nextPlan);
         } else {
           rect = clampBox(rect);
         }
