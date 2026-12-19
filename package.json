@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=24 <25"
+    "node": ">=24"
   },
   "scripts": {
     "lint": "node scripts/lint.mjs",
@@ -28,21 +28,21 @@
     "audit:visual-diff": "node scripts/visual-diff.mjs"
   },
   "devDependencies": {
-    "@babel/parser": "7.28.4",
-    "@playwright/test": "1.55.1",
-    "acorn": "8.15.0",
-    "axe-core": "4.10.3",
-    "css-tree": "3.1.0",
-    "eslint": "10.13.0",
-    "eslint-plugin-sonarjs": "4.2.2",
-    "eslint-plugin-unicorn": "79.0.0",
-    "globals": "17.14.0",
-    "jsdom": "26.1.0",
-    "mdast-util-from-markdown": "2.0.2",
-    "micromark": "4.0.3",
-    "parse5": "7.3.0",
-    "prettier": "3.6.2",
-    "typescript": "6.0.3"
+    "@babel/parser": ">=7.28.4",
+    "@playwright/test": ">=1.55.1",
+    "acorn": ">=8.15.0",
+    "axe-core": ">=4.10.3",
+    "css-tree": ">=3.1.0",
+    "eslint": ">=10.13.0",
+    "eslint-plugin-sonarjs": ">=4.2.2",
+    "eslint-plugin-unicorn": ">=79.0.0",
+    "globals": ">=17.14.0",
+    "jsdom": ">=26.1.0",
+    "mdast-util-from-markdown": ">=2.0.2",
+    "micromark": ">=4.0.3",
+    "parse5": ">=7.3.0",
+    "prettier": ">=3.6.2",
+    "typescript": ">=6.0.3"
   },
   "license": "MIT"
 }

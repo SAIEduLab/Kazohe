@@ -336,7 +336,7 @@ export function extractDocumentLinks(file, text) {
 export const productFilenamePattern = /Kazohe_?\d+_\d+_\d+\.html/g;
 export const versionNumberPattern = /(?<![\d.])\d+\.\d+\.\d+(?!\d|\.\d)/g;
 export const toolVersionPrefix =
-  /(?:@|\b(?:Playwright|jsdom|Chrome for Testing|Chrome|Chromium|Node\.js|Python|ESLint)\s+|v(?=\d+\.\d+\.\d+-backup\.json))/i;
+  /(?:@(?:>=)?|\b(?:Playwright|jsdom|Chrome for Testing|Chrome|Chromium|Node\.js|Python|ESLint)\s+(?:>=)?|v(?=\d+\.\d+\.\d+-backup\.json))/i;
 
 export function documentIssues(
   documents,

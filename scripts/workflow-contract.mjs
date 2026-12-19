@@ -244,7 +244,7 @@ export const workflowActionPins = Object.freeze({
   "actions/download-artifact@v8": "3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c",
 });
 
-export const workflowNodeVersion = "24";
+export const workflowNodeVersion = ">=24";
 
 export const allowedCancelExpressions = new Set([
   "${{ github.event_name == 'pull_request' }}",
@@ -515,12 +515,12 @@ export function workflowIssues(
     : null;
   if (installedDeps) {
     for (const [dep, ver] of Object.entries(installedDeps)) {
-      if (!/^\d+\.\d+\.\d+$/.test(ver)) {
+      if (!/^>=\d+\.\d+\.\d+$/.test(ver)) {
         issue(
           "package-pins",
           "package.json",
           dep,
-          `dependency ${dep} must be exact-pinned (got ${ver})`,
+          `dependency ${dep} must declare an open >= version floor (got ${ver})`,
         );
       }
     }
@@ -871,7 +871,7 @@ export function runWorkflowContractNegativeControls() {
     "  cancel-in-progress: ${{ github.event_name == 'pull_request' }}",
     "jobs:",
     "  math:",
-    "    runs-on: ubuntu-24.04",
+    "    runs-on: ubuntu-latest",
     "    timeout-minutes: 25",
     "    steps:",
     `      - uses: actions/checkout@${workflowActionPins["actions/checkout@v6"]} # v6`,
@@ -879,7 +879,7 @@ export function runWorkflowContractNegativeControls() {
     "          persist-credentials: false",
     `      - uses: actions/setup-node@${workflowActionPins["actions/setup-node@v6"]} # v6`,
     "        with:",
-    '          node-version: "24"',
+    '          node-version: ">=24"',
     "      - run: npm ci --ignore-scripts",
     "      - run: node scripts/lint.mjs",
     `      - uses: actions/upload-artifact@${workflowActionPins["actions/upload-artifact@v7"]} # v7`,
@@ -902,7 +902,7 @@ export function runWorkflowContractNegativeControls() {
     "  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'pull_request_target' }}",
     "jobs:",
     "  guard:",
-    "    runs-on: ubuntu-24.04",
+    "    runs-on: ubuntu-latest",
     "    timeout-minutes: 30",
     "    steps:",
     `      - uses: actions/checkout@${workflowActionPins["actions/checkout@v6"]} # v6`,
@@ -910,14 +910,14 @@ export function runWorkflowContractNegativeControls() {
     "          persist-credentials: false",
     `      - uses: actions/setup-node@${workflowActionPins["actions/setup-node@v6"]} # v6`,
     "        with:",
-    '          node-version: "24"',
+    '          node-version: ">=24"',
     "      - run: npm ci --ignore-scripts",
     "      - run: node scripts/change-guard.mjs base head reports/cg.json",
   ].join("\n");
 
   const fakePkg = {
     scripts: { lint: "node scripts/lint.mjs" },
-    devDependencies: { acorn: "8.15.0" },
+    devDependencies: { acorn: ">=8.15.0" },
   };
   const fakePkgs = (script) =>
     script === "scripts/lint.mjs" ? new Set(["acorn"]) : new Set();
@@ -1001,7 +1001,7 @@ export function runWorkflowContractNegativeControls() {
 
   probe((wf) => {
     wf["audit.yml"] = wf["audit.yml"].replace(
-      'node-version: "24"',
+      'node-version: ">=24"',
       'node-version: "20"',
     );
   }, "node-version");
@@ -1053,7 +1053,7 @@ export function runWorkflowContractNegativeControls() {
       "": {
         name: "kazohe",
         version: "0.2.6",
-        devDependencies: { acorn: "8.15.0" },
+        devDependencies: { acorn: ">=8.15.0" },
       },
       "node_modules/acorn": {
         version: "8.15.0",
@@ -1062,7 +1062,7 @@ export function runWorkflowContractNegativeControls() {
       },
     },
   };
-  const lockPkg = { version: "0.2.6", devDependencies: { acorn: "8.15.0" } };
+  const lockPkg = { version: "0.2.6", devDependencies: { acorn: ">=8.15.0" } };
   assert.deepEqual(lockfileIssues(lockPkg, validLock), []);
   for (const [label, mutate, expected] of [
     [
